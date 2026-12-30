@@ -172,6 +172,9 @@ export default function CardBubble({ look = "light", reduceMotion }) {
         frameloop={visible && !reduceMotion ? "always" : "demand"}
         camera={{ position: [0, 0, 3.6], fov: 40 }}
         gl={{ antialias: true, alpha: true, premultipliedAlpha: true }}
+        // The card is tilted and scaled in 3D: measure the untransformed size, or the
+        // canvas would shrink to the tilted outline and clip the bubble.
+        resize={{ offsetSize: true }}
         style={{ pointerEvents: "none" }}
       >
         <Blob

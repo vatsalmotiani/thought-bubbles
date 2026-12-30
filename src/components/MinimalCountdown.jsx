@@ -1,12 +1,16 @@
 "use client";
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
+import { FOUNDING_YEAR } from "@/lib/site";
 
 export default function MinimalCountdown() {
   const containerRef = useRef(null);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [displayedYear, setDisplayedYear] = useState(2009);
+
+  // Read on the visitor's device, so the count always starts at the current year without a rebuild.
+  const [currentYear] = useState(() => new Date().getFullYear());
+  const [displayedYear, setDisplayedYear] = useState(currentYear);
+  const yearsOfLegacy = currentYear - FOUNDING_YEAR;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -16,21 +20,19 @@ export default function MinimalCountdown() {
   // Smooth spring config
   const springConfig = { stiffness: 50, damping: 25, mass: 1 };
 
-  // Year changes from 2009 to 2025 based on scroll
-  const rawYear = useTransform(scrollYProgress, [0, 0.5], [2025, 2009]);
-  const displayYear = useSpring(rawYear, springConfig);
+  // Counts down from the current year to the founding year as the section scrolls in
+  const yearProgress = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const smoothYearProgress = useSpring(yearProgress, springConfig);
 
-  // Subscribe to year changes
   useEffect(() => {
-    const unsubscribe = displayYear.on("change", (latest) => {
-      setDisplayedYear(Math.round(latest));
-    });
-    return unsubscribe;
-  }, [displayYear]);
+    const toYear = (p) => Math.round(FOUNDING_YEAR + p * (currentYear - FOUNDING_YEAR));
+    setDisplayedYear(toYear(smoothYearProgress.get()));
+    return smoothYearProgress.on("change", (p) => setDisplayedYear(toYear(p)));
+  }, [smoothYearProgress, currentYear]);
 
-  // Subtitle opacity - fades in as we reach 2025
+  // Subtitle fades in as we reach the founding year
   const subtitleOpacity = useTransform(scrollYProgress, [0.4, 0.5], [0, 1]);
-  const subtitle = "16 years of legacy";
+  const subtitle = `${yearsOfLegacy} years of legacy`;
 
   // Image positions - start immediately at scroll position 0
   const img1X = useTransform(scrollYProgress, [0, 0.3], [-600, 0]);
@@ -57,11 +59,12 @@ export default function MinimalCountdown() {
   const smoothImg4X = useSpring(img4X, springConfig);
   const smoothImg4Y = useSpring(img4Y, springConfig);
 
-  const images = [
-    { src: "/assets/dummy1.jpg", alt: "Memory 1" },
-    { src: "/assets/dummy2.jpg", alt: "Memory 2" },
-    { src: "/assets/dummy3.jpg", alt: "Memory 3" },
-    { src: "/assets/dummy4.jpg", alt: "Memory 4" },
+  // Our own bubble artwork, floating in from each corner
+  const bubbles = [
+    { src: "/assets/vector1.svg", className: "w-36 h-36 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:w-72 lg:h-72", x: smoothImg1X, y: smoothImg1Y, opacity: img1Opacity, pos: { top: "10%", left: "5%" }, float: 7 },
+    { src: "/assets/vector5.svg", className: "w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-80 lg:h-80", x: smoothImg2X, y: smoothImg2Y, opacity: img2Opacity, pos: { top: "8%", right: "5%" }, float: 9 },
+    { src: "/assets/vector4.png", className: "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 lg:w-52 lg:h-52", x: smoothImg3X, y: smoothImg3Y, opacity: img3Opacity, pos: { bottom: "12%", left: "8%" }, float: 6 },
+    { src: "/assets/vector2.png", className: "w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 lg:w-64 lg:h-64", x: smoothImg4X, y: smoothImg4Y, opacity: img4Opacity, pos: { bottom: "10%", right: "10%" }, float: 8 },
   ];
 
   return (
@@ -71,15 +74,17 @@ export default function MinimalCountdown() {
     >
       <div className='sticky top-0 h-screen flex items-center justify-center overflow-hidden px-4'>
         <div className='relative z-20 text-center'>
-          <motion.h1
-            className='text-[100px] sm:text-[140px] md:text-[180px] font-space font-bold leading-none text-tb-black mb-4 tabular-nums'
+          <motion.h2
+            suppressHydrationWarning
+            className='text-[88px] sm:text-[140px] md:text-[180px] font-space font-bold leading-none text-tb-black mb-4 tabular-nums'
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           >
             {displayedYear}
-          </motion.h1>
+          </motion.h2>
           <motion.p
+            suppressHydrationWarning
             className='text-lg sm:text-xl md:text-2xl text-tb-body font-light'
             style={{ opacity: subtitleOpacity }}
           >
@@ -87,107 +92,29 @@ export default function MinimalCountdown() {
           </motion.p>
         </div>
 
-        {/* Images - Flying in from different directions */}
-
-        {/* Image 1 - Top Left */}
-        <motion.div
-          className='absolute w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-72 lg:h-72 rounded-2xl overflow-hidden shadow-lg cursor-pointer'
-          style={{
-            x: smoothImg1X,
-            y: smoothImg1Y,
-            opacity: img1Opacity,
-            top: "10%",
-            left: "5%",
-          }}
-          onClick={() => setSelectedImage(images[0])}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Image
-            src={images[0].src}
-            alt={images[0].alt}
-            fill
-            className='object-cover'
-            sizes='(max-width: 640px) 160px, (max-width: 768px) 208px, (max-width: 1024px) 256px, 288px'
-          />
-          <div className='absolute inset-0 bg-gradient-to-br from-white/10 to-transparent' />
-        </motion.div>
-
-        {/* Image 2 - Top Right */}
-        <motion.div
-          className='absolute w-44 h-44 sm:w-56 sm:h-56 md:w-68 md:h-68 lg:w-80 lg:h-80 rounded-2xl overflow-hidden shadow-lg cursor-pointer'
-          style={{
-            x: smoothImg2X,
-            y: smoothImg2Y,
-            opacity: img2Opacity,
-            top: "8%",
-            right: "5%",
-          }}
-          onClick={() => setSelectedImage(images[1])}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Image
-            src={images[1].src}
-            alt={images[1].alt}
-            fill
-            className='object-cover'
-            sizes='(max-width: 640px) 176px, (max-width: 768px) 224px, (max-width: 1024px) 272px, 320px'
-          />
-          <div className='absolute inset-0 bg-gradient-to-br from-white/10 to-transparent' />
-        </motion.div>
-
-        {/* Image 3 - Bottom Left */}
-        <motion.div
-          className='absolute w-36 h-36 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:h-72 lg:w-72 rounded-2xl overflow-hidden shadow-lg cursor-pointer'
-          style={{
-            x: smoothImg3X,
-            y: smoothImg3Y,
-            opacity: img3Opacity,
-            bottom: "12%",
-            left: "8%",
-          }}
-          onClick={() => setSelectedImage(images[2])}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Image
-            src={images[2].src}
-            alt={images[2].alt}
-            fill
-            className='object-cover'
-            sizes='(max-width: 640px) 144px, (max-width: 768px) 192px, (max-width: 1024px) 240px, 288px'
-          />
-          <div className='absolute inset-0 bg-gradient-to-br from-white/10 to-transparent' />
-        </motion.div>
-
-        {/* Image 4 - Bottom Right */}
-        <motion.div
-          className='absolute w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-76 lg:h-76 rounded-2xl overflow-hidden shadow-lg cursor-pointer'
-          style={{
-            x: smoothImg4X,
-            y: smoothImg4Y,
-            opacity: img4Opacity,
-            bottom: "10%",
-            right: "10%",
-          }}
-          onClick={() => setSelectedImage(images[3])}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Image
-            src={images[3].src}
-            alt={images[3].alt}
-            fill
-            className='object-cover'
-            sizes='(max-width: 640px) 160px, (max-width: 768px) 208px, (max-width: 1024px) 256px, 304px'
-          />
-          <div className='absolute inset-0 bg-gradient-to-br from-white/10 to-transparent' />
-        </motion.div>
+        {/* Bubbles - flying in from each corner, then bobbing gently */}
+        {bubbles.map((bubble) => (
+          <motion.div
+            key={bubble.src}
+            aria-hidden='true'
+            className={`absolute pointer-events-none ${bubble.className}`}
+            style={{ x: bubble.x, y: bubble.y, opacity: bubble.opacity, ...bubble.pos }}
+          >
+            <motion.div
+              className='relative w-full h-full motion-reduce:!transform-none'
+              animate={{ y: [0, -14, 0] }}
+              transition={{ duration: bubble.float, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Image
+                src={bubble.src}
+                alt=''
+                fill
+                className='object-contain'
+                sizes='(max-width: 640px) 160px, (max-width: 1024px) 256px, 320px'
+              />
+            </motion.div>
+          </motion.div>
+        ))}
 
         {/* Scroll Hint */}
         <motion.div
@@ -210,56 +137,6 @@ export default function MinimalCountdown() {
         </motion.div>
       </div>
 
-      {/* Image Popup Modal */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            className='fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm'
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={() => setSelectedImage(null)}
-          >
-            <motion.div
-              className='relative w-full h-full flex items-center justify-center'
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className='relative max-w-full max-h-full'>
-                <Image
-                  src={selectedImage.src}
-                  alt={selectedImage.alt}
-                  width={1920}
-                  height={1080}
-                  className='max-w-full max-h-[90vh] w-auto h-auto object-contain rounded-2xl shadow-2xl'
-                />
-              </div>
-
-              {/* Close button */}
-              <button
-                onClick={() => setSelectedImage(null)}
-                className='absolute top-4 right-4 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-gray-900 font-bold text-2xl shadow-lg transition-all hover:scale-110'
-              >
-                X
-              </button>
-            </motion.div>
-
-            {/* Click anywhere hint */}
-            <motion.div
-              className='absolute bottom-8 text-white/60 text-sm'
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              Click anywhere to close
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

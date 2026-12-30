@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useSyncExternalStore } from "react";
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { Shapes, PenLine, Megaphone, MessageCircle, Clapperboard, PenTool, Printer, Code2, LayoutTemplate, Smartphone } from "lucide-react";
 import { SERVICE_GROUPS } from "@/lib/site";
@@ -61,14 +61,16 @@ const PANELS = {
 };
 
 // One service name that slides up into place as `progress` moves through its range.
+// Each name flips up toward the viewer, hinged on its baseline.
 function RevealName({ children, progress, start, reduceMotion }) {
-  const y = useTransform(progress, [start, start + 0.12], ["110%", "0%"]);
+  const y = useTransform(progress, [start, start + 0.12], ["60%", "0%"]);
+  const rotateX = useTransform(progress, [start, start + 0.12], [-85, 0]);
   const opacity = useTransform(progress, [start, start + 0.08], [0, 1]);
   return (
-    <li className='overflow-hidden'>
+    <li>
       <motion.span
         className='block'
-        style={reduceMotion ? undefined : { y, opacity }}
+        style={reduceMotion ? undefined : { y, rotateX, opacity, transformPerspective: 700, transformOrigin: "50% 100%" }}
       >
         {children}
       </motion.span>
@@ -77,13 +79,17 @@ function RevealName({ children, progress, start, reduceMotion }) {
 }
 
 // One faint service icon that rises at its own speed, for depth.
-function DriftIcon({ Icon, spot, progress, className, reduceMotion }) {
-  const y = useTransform(progress, [0, 1], [0, -spot.drift]);
+function DriftIcon({ Icon, spot, progress, pointer, className, reduceMotion }) {
+  const drift = useTransform(progress, [0, 1], [0, -spot.drift]);
+  // Bigger icons feel nearer, so they shift further with the pointer.
+  const depth = spot.size / 2;
+  const x = useTransform(pointer.x, (v) => v * depth);
+  const y = useTransform([drift, pointer.y], ([d, p]) => d + p * depth);
   return (
     <motion.div
       aria-hidden='true'
       className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none ${className}`}
-      style={{ left: `${spot.x}%`, top: `${spot.y}%`, rotate: spot.rotate, ...(reduceMotion ? {} : { y }) }}
+      style={{ left: `${spot.x}%`, top: `${spot.y}%`, rotate: spot.rotate, ...(reduceMotion ? {} : { x, y }) }}
     >
       <Icon
         strokeWidth={1.25}
@@ -93,11 +99,16 @@ function DriftIcon({ Icon, spot, progress, className, reduceMotion }) {
   );
 }
 
-function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) {
+function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceMotion }) {
   const panel = PANELS[group.name];
-  // Big bubble drifts up and turns slightly across the whole scroll.
-  const bigY = useTransform(progress, [0, 1], ["0%", "-14%"]);
+  // Big bubble drifts up and turns slightly across the whole scroll, and sits
+  // nearest the viewer: it moves furthest when the card tilts.
+  const bigY = useTransform([progress, pointer.y], ([p, py]) => `calc(${p * -14}% + ${py * 46}px)`);
+  const bigX = useTransform(pointer.x, (v) => v * 56);
   const bigRotate = useTransform(progress, [0, 1], [0, 18]);
+  // Text sits furthest back, so it moves a little the other way.
+  const textX = useTransform(pointer.x, (v) => v * -10);
+  const textY = useTransform(pointer.y, (v) => v * -8);
 
   return (
     <div
@@ -107,7 +118,7 @@ function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) 
       <motion.div
         aria-hidden='true'
         className={`absolute aspect-square pointer-events-none ${panel.big.className}`}
-        style={reduceMotion ? undefined : { y: bigY, rotate: bigRotate }}
+        style={reduceMotion ? undefined : { x: bigX, y: bigY, rotate: bigRotate }}
       >
         <Image
           src={panel.big.src}
@@ -124,6 +135,7 @@ function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) 
           Icon={SERVICE_ICONS[group.services[i % group.services.length]]}
           spot={spot}
           progress={progress}
+          pointer={pointer}
           className={panel.icon}
           reduceMotion={reduceMotion}
         />
@@ -144,7 +156,10 @@ function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) 
         />
       </div>
 
-      <div className='relative h-full flex flex-col justify-between p-6 pb-20 md:p-12 md:pb-16 lg:p-16 lg:pb-20'>
+      <motion.div
+        className='relative h-full flex flex-col justify-between p-6 pb-20 md:p-12 md:pb-16 lg:p-16 lg:pb-20'
+        style={reduceMotion ? undefined : { x: textX, y: textY }}
+      >
         <p className='max-w-[11ch] text-[2.4rem] sm:text-6xl lg:text-[5.5rem] text-white leading-[0.98] font-semibold tracking-[-0.03em]'
           style={{ textWrap: "balance" }}
         >
@@ -165,9 +180,27 @@ function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) 
           ))}
         </ul>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
+}
+
+// Pointer position over the card, from -1 to 1 on each axis, smoothed. Stays at 0 on touch screens.
+function usePointer(enabled) {
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 70, damping: 20 });
+  const y = useSpring(rawY, { stiffness: 70, damping: 20 });
+  useEffect(() => {
+    if (!enabled || !window.matchMedia("(hover: hover)").matches) return;
+    const move = (e) => {
+      rawX.set((e.clientX / window.innerWidth) * 2 - 1);
+      rawY.set((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [enabled, rawX, rawY]);
+  return { x, y };
 }
 
 export default function CardHeroSection() {
@@ -176,6 +209,7 @@ export default function CardHeroSection() {
   const isDesktop = useSyncExternalStore(subscribeMedia, getIsDesktop, getIsDesktopOnServer);
   const origin = isDesktop ? ORIGIN.desktop : ORIGIN.mobile;
   const [creative, tech] = SERVICE_GROUPS;
+  const pointer = usePointer(!reduceMotion);
 
   // Progress runs from when the card enters the screen until it has scrolled past.
   // With a 260vh section the card is pinned from about 0.28 to 0.72:
@@ -189,7 +223,12 @@ export default function CardHeroSection() {
   // The Tech panel grows from the seed bubble to cover the whole card.
   const clipPath = useTransform(progress, [0.38, 0.55], [`circle(0% at ${origin.x}% ${origin.y}%)`, `circle(150% at ${origin.x}% ${origin.y}%)`]);
   const secondBar = useTransform(progress, [0.38, 0.55], [0, 1]);
-  const scale = useTransform(progress, [0.28, 0.72, 1], [1, 0.985, 0.95]);
+  const scale = useTransform(progress, [0.1, 0.28, 0.72, 1], [0.92, 1, 0.985, 0.95]);
+  // The card tips up from lying back as it arrives, tips away as it leaves,
+  // and leans a few degrees toward the pointer while pinned.
+  const entryTilt = useTransform(progress, [0.08, 0.28, 0.72, 1], [22, 0, 0, -10]);
+  const rotateX = useTransform([entryTilt, pointer.y], ([t, py]) => t - py * 2.5);
+  const rotateY = useTransform(pointer.x, (v) => v * 3.5);
 
   return (
     <section
@@ -208,12 +247,13 @@ export default function CardHeroSection() {
 
       <div className='sticky top-0 h-screen flex items-center justify-center p-4'>
         <motion.div
-          style={{ scale }}
-          className='relative w-full h-full rounded-3xl overflow-hidden'
+          style={reduceMotion ? { scale } : { scale, rotateX, rotateY, transformPerspective: 1800 }}
+          className='relative w-full h-full rounded-3xl overflow-hidden shadow-[0_40px_80px_-30px_rgba(0,120,160,0.35)]'
         >
           <Panel
             group={creative}
             progress={progress}
+            pointer={pointer}
             revealStart={0.08}
             stagger={0.025}
             origin={origin}
@@ -226,8 +266,9 @@ export default function CardHeroSection() {
             <Panel
               group={tech}
               progress={progress}
+              pointer={pointer}
               revealStart={0.46}
-            stagger={0.03}
+              stagger={0.03}
               origin={origin}
               reduceMotion={reduceMotion}
             />

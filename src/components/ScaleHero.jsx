@@ -89,6 +89,13 @@ export default function HeroTextScaler() {
         </div>
         <div className='flex items-center gap-6 lg:gap-8'>
           <a
+            href='#services'
+            onClick={(e) => smoothScrollTo(e, "#services")}
+            className='text-sm text-tb-black hover:text-gray-800 transition-colors cursor-pointer cursor-effect-text'
+          >
+            SERVICES
+          </a>
+          <a
             href='#contact'
             onClick={(e) => smoothScrollTo(e, "#contact")}
             className='px-4 py-2 bg-tb-blue/90 text-white rounded-full text-sm font-medium hover:bg-tb-blue transition-colors cursor-pointer cursor-effect-text'

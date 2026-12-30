@@ -1,6 +1,6 @@
-const serviceList = ["Branding", "Copywriting", "Digital Marketing", "Social Media", "Production", "Logo", "Print"];
+const serviceList = ["Branding", "Copywriting", "Digital Marketing", "Social Media", "Production", "Logo", "Print", "Website Design & Development", "UI/UX Design", "App Development"];
 
-import { PenTool, Type, Globe, MessageCircle, Video, Image, Printer } from "lucide-react";
+import { PenTool, Type, Globe, MessageCircle, Video, Image, Printer, Monitor, Layout, Smartphone } from "lucide-react";
 
 export const servicesWithIcons = [
   {
@@ -36,6 +36,21 @@ export const servicesWithIcons = [
   {
     name: "Print",
     icon: Printer,
+    color: "#00B6E7",
+  },
+  {
+    name: "Website Design & Development",
+    icon: Monitor,
+    color: "#00B6E7",
+  },
+  {
+    name: "UI/UX Design",
+    icon: Layout,
+    color: "#00B6E7",
+  },
+  {
+    name: "App Development",
+    icon: Smartphone,
     color: "#00B6E7",
   },
 ];

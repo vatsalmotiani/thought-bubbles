@@ -9,9 +9,14 @@ export const SITE_SHORT_NAME = "Thought Bubbles";
 export const FOUNDING_YEAR = 2009;
 
 export const SITE_DESCRIPTION =
-  "Thought Bubbles Advertising is a Mumbai-based advertising agency, working since 2009 on branding, copywriting, digital marketing, social media, production and print for brands across India.";
+  "Thought Bubbles Advertising is a Mumbai-based advertising agency, working since 2009 on branding, copywriting, digital marketing, social media, production and print, plus website design and development, UI/UX design and app development, for brands across India.";
 
-export const SERVICES = ["Branding", "Copywriting", "Digital Marketing", "Social Media", "Production", "Logo Design", "Print"];
+export const SERVICE_GROUPS = [
+  { name: "Creative", services: ["Branding", "Copywriting", "Digital Marketing", "Social Media", "Production", "Logo Design", "Print"] },
+  { name: "Tech", services: ["Website Design & Development", "UI/UX Design", "App Development"] },
+];
+
+export const SERVICES = SERVICE_GROUPS.flatMap((group) => group.services);
 
 // The only ways to contact the agency. Shown in the footer and in structured data.
 export const CONTACT = {

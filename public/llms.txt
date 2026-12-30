@@ -1,6 +1,6 @@
 # Thought Bubbles Advertising
 
-> Thought Bubbles Advertising is an advertising agency based in Mumbai, India, working since 2009. It works on branding, copywriting, digital marketing, social media, production, logo design and print for brands across India.
+> Thought Bubbles Advertising is an advertising agency based in Mumbai, India, working since 2009. It works on branding, copywriting, digital marketing, social media, production, logo design and print, plus website design and development, UI/UX design and app development, for brands across India.
 
 ## Key facts
 
@@ -9,7 +9,8 @@
 - Founded: 2009
 - Based in: Mumbai, Maharashtra, India
 - Serves: clients across India
-- Services: Branding, Copywriting, Digital Marketing, Social Media, Production, Logo Design, Print
+- Creative services: Branding, Copywriting, Digital Marketing, Social Media, Production, Logo Design, Print
+- Tech services: Website Design & Development, UI/UX Design, App Development
 
 ## Contact
 

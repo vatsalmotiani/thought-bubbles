@@ -31,7 +31,12 @@ export default function BubbleLoader({ onComplete }) {
     const start = INTRO_TIME;
     const timers = [
       setTimeout(() => setPhase("full"), start),
-      setTimeout(() => setPhase("shrink"), start + HOLD_TIME),
+      setTimeout(() => {
+        setPhase("shrink");
+        // The background turns transparent now: let the page start its entrance.
+        window.__tbRevealed = true;
+        window.dispatchEvent(new Event("tb:reveal"));
+      }, start + HOLD_TIME),
       setTimeout(() => setPhase("move"), start + HOLD_TIME + SCALE_TIME),
       setTimeout(() => setPhase("settle"), start + HOLD_TIME + SCALE_TIME + MOVE_TIME),
       setTimeout(() => {

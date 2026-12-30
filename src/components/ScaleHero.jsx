@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
@@ -10,9 +10,51 @@ const textLines = ["We craft digital", "experiences with", "care and speed"];
 const HERO_SIZE = "clamp(min(10vw, 2.5rem), 8vw, 8rem)";
 const HERO_SIZE_SCALED = "clamp(min(10vw, 1.75rem), 5vw, 3.5rem)";
 
+// Waits for the loader to uncover the page (it sends "tb:reveal"), with a fallback.
+function useRevealed() {
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (window.__tbRevealed) {
+      const frame = requestAnimationFrame(() => setRevealed(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    const show = () => setRevealed(true);
+    window.addEventListener("tb:reveal", show);
+    const fallback = setTimeout(show, 5000);
+    return () => {
+      window.removeEventListener("tb:reveal", show);
+      clearTimeout(fallback);
+    };
+  }, []);
+  return revealed;
+}
+
+// Leans the headline a few degrees toward the pointer, like a card held in the hand.
+function usePointerTilt(enabled) {
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rotateX = useSpring(rx, { stiffness: 60, damping: 18 });
+  const rotateY = useSpring(ry, { stiffness: 60, damping: 18 });
+  useEffect(() => {
+    if (!enabled || !window.matchMedia("(hover: hover)").matches) return;
+    const move = (e) => {
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      ry.set(x * 8);
+      rx.set(-y * 6);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [enabled, rx, ry]);
+  return { rotateX, rotateY };
+}
+
 export default function HeroTextScaler() {
   const [isScaled, setIsScaled] = useState(false);
   const [isNavVisible, setIsNavVisible] = useState(true);
+  const reduceMotion = useReducedMotion();
+  const revealed = useRevealed();
+  const tilt = usePointerTilt(!reduceMotion);
 
   useEffect(() => {
     let lastScroll = 0;
@@ -107,7 +149,10 @@ export default function HeroTextScaler() {
 
       {/* Main Content */}
       <div className='flex items-end justify-start min-h-[70vh] md:min-h-screen px-4 md:px-8 pb-20 md:pb-28'>
-        <div className='relative w-full max-w-7xl'>
+        <motion.div
+          className='relative w-full max-w-7xl'
+          style={{ ...tilt, transformPerspective: 1200, transformStyle: "preserve-3d" }}
+        >
           <motion.h1
             className='text-tb-black font-[600]'
             initial={{
@@ -121,14 +166,17 @@ export default function HeroTextScaler() {
               ease: [0.43, 0.13, 0.23, 0.96],
             }}
           >
-            {textLines.map((line) => (
-              <span
+            {textLines.map((line, i) => (
+              <motion.span
                 key={line}
                 className='block whitespace-nowrap'
-                style={{ lineHeight: "1.2" }}
+                style={{ lineHeight: "1.2", transformOrigin: "50% 100%", transformPerspective: 900 }}
+                initial={reduceMotion ? false : { opacity: 0, rotateX: 75, y: "0.35em" }}
+                animate={revealed || reduceMotion ? { opacity: 1, rotateX: 0, y: "0em" } : undefined}
+                transition={{ duration: 1.3, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
               >
                 {line}
-              </span>
+              </motion.span>
             ))}
           </motion.h1>
 
@@ -154,7 +202,7 @@ export default function HeroTextScaler() {
             <span className='hidden sm:inline text-tb-body opacity-[50%]'>SCROLL TO START</span>
             <span className='sm:hidden text-tb-body opacity-[50%]'>SCROLL</span>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

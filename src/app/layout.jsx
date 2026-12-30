@@ -6,48 +6,45 @@ import SmoothScroll from "@/components/SmoothScroll";
 import BackgroundElements from "@/components/BackgroundElements";
 import HomepageLoaderWrapper from "@/components/HomepageLoaderWrapper";
 import CustomCursor from "@/components/CustomCursor";
+import { SITE_URL, SITE_NAME, SITE_SHORT_NAME, SITE_DESCRIPTION, FOUNDING_YEAR, SERVICES, CONTACT, SAME_AS } from "@/lib/site";
+
+const TITLE = `${SITE_NAME} | Advertising & Branding Agency in Mumbai`;
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Thought Bubbles Advertising - Creative Marketing & Branding Agency",
-    template: "%s | Thought Bubbles Advertising",
+    default: TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Thought Bubbles Advertising is a leading creative agency delivering innovative branding, digital marketing, and advertising solutions that drive results.",
-  keywords: ["advertising agency", "branding agency", "digital marketing", "creative agency", "marketing solutions", "brand strategy", "advertising campaigns", "creative marketing", "thought bubbles", "marketing agency India"],
-  authors: [{ name: "Thought Bubbles Advertising" }],
-  creator: "Thought Bubbles Advertising",
-  publisher: "Thought Bubbles Advertising",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["Thought Bubbles", "Thought Bubbles Advertising", "advertising agency Mumbai", "branding agency India", "creative agency Mumbai", "digital marketing agency", "social media marketing", "copywriting", "print advertising", "logo design"],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "Advertising",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://thoughtbubbles.in"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://thoughtbubbles.in",
-    title: "Thought Bubbles Advertising - Creative Marketing & Branding Agency",
-    description: "Transform your brand with innovative advertising solutions. We specialize in creative campaigns, brand strategy, and digital marketing that delivers measurable results.",
-    siteName: "Thought Bubbles Advertising",
-    images: [
-      {
-        url: "/og-image.jpg", // Add your Open Graph image
-        width: 1200,
-        height: 630,
-        alt: "Thought Bubbles Advertising - Creative Marketing Agency",
-      },
-    ],
+    url: "/",
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${SITE_NAME}, advertising and branding agency in Mumbai since ${FOUNDING_YEAR}` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thought Bubbles Advertising - Creative Marketing & Branding Agency",
-    description: "Transform your brand with innovative advertising solutions. We specialize in creative campaigns, brand strategy, and digital marketing.",
-    images: ["/twitter-image.jpg"], // Add your Twitter card image
-    creator: "@thoughtbubbles", // Add your Twitter handle
+    title: TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -60,15 +57,15 @@ export const metadata = {
       "max-snippet": -1,
     },
   },
-  icons: {
-    icon: [{ url: "/favicon.ico" }, { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" }, { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  appleWebApp: {
+    capable: true,
+    title: SITE_SHORT_NAME,
+    statusBarStyle: "default",
   },
-  manifest: "/site.webmanifest",
 };
 
 export const viewport = {
-  themeColor: "#D3D3D3",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -76,49 +73,65 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }) {
-  const organizationSchema = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "AdvertisingAgency",
-    name: "Thought Bubbles Advertising",
-    url: "https://thoughtbubbles.in",
-    logo: "https://thoughtbubbles.in/tb-logo.svg",
-    description: "Creative marketing and branding agency specializing in innovative advertising solutions",
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "IN",
-    },
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "Customer Service",
-    },
-    sameAs: ["https://www.instagram.com/thoughtbubbles_/", "https://in.linkedin.com/in/thought-bubbles-advertising-0aa385290"],
+    "@graph": [
+      {
+        "@type": "AdvertisingAgency",
+        "@id": `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        alternateName: SITE_SHORT_NAME,
+        url: SITE_URL,
+        logo: `${SITE_URL}/tb-logo.svg`,
+        image: `${SITE_URL}/og-image.png`,
+        description: SITE_DESCRIPTION,
+        foundingDate: String(FOUNDING_YEAR),
+        email: CONTACT.emails[0],
+        telephone: CONTACT.phones[0].tel,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Mumbai",
+          addressRegion: "Maharashtra",
+          addressCountry: "IN",
+        },
+        areaServed: { "@type": "Country", name: "India" },
+        knowsAbout: SERVICES,
+        contactPoint: [
+          ...CONTACT.emails.map((email) => ({ "@type": "ContactPoint", contactType: "customer service", email, areaServed: "IN", availableLanguage: ["en", "hi"] })),
+          ...CONTACT.phones.map((p) => ({ "@type": "ContactPoint", contactType: "customer service", telephone: p.tel, areaServed: "IN", availableLanguage: ["en", "hi"] })),
+        ],
+        sameAs: SAME_AS,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        inLanguage: "en-IN",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: SITE_URL,
+        name: TITLE,
+        description: SITE_DESCRIPTION,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#organization` },
+      },
+    ],
   };
 
   return (
-    <html lang='en'>
+    <html lang='en-IN'>
       <head>
-        <meta
-          name='apple-mobile-web-app-title'
-          content='Thought Bubbles Advertising'
-        />
         <script
           type='application/ld+json'
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationSchema),
+            __html: JSON.stringify(structuredData),
           }}
-        />
-
-        <meta
-          name='apple-mobile-web-app-capable'
-          content='yes'
-        />
-        <meta
-          name='apple-mobile-web-app-status-bar-style'
-          content='black-translucent'
-        />
-        <meta
-          name='apple-mobile-web-app-title'
-          content='Thought Bubbles'
         />
         <link
           rel='preconnect'
@@ -128,10 +141,6 @@ export default function RootLayout({ children }) {
           rel='preconnect'
           href='https://fonts.gstatic.com'
           crossOrigin='anonymous'
-        />
-        <link
-          rel='dns-prefetch'
-          href='https://fonts.googleapis.com'
         />
       </head>
       <body className='font-inter text-neutral-500 flex flex-col min-h-screen relative bg-tb-bg'>

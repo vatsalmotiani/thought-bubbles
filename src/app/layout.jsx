@@ -1,5 +1,6 @@
 // app/layout.jsx
 
+import { Space_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -7,6 +8,9 @@ import BackgroundElements from "@/components/BackgroundElements";
 import HomepageLoaderWrapper from "@/components/HomepageLoaderWrapper";
 import CustomCursor from "@/components/CustomCursor";
 import { SITE_URL, SITE_NAME, SITE_SHORT_NAME, SITE_DESCRIPTION, FOUNDING_YEAR, SERVICES, CONTACT, SAME_AS } from "@/lib/site";
+
+// Display face used by the `font-space` utility. It was referenced but never loaded before.
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
 
 const TITLE = `${SITE_NAME} | Advertising & Branding Agency in Mumbai`;
 
@@ -125,7 +129,10 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang='en-IN'>
+    <html
+      lang='en-IN'
+      className={spaceGrotesk.variable}
+    >
       <head>
         <script
           type='application/ld+json'

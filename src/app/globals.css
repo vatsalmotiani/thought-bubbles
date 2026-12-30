@@ -119,3 +119,20 @@ html {
     animation: none;
   }
 }
+
+/* Endless tape text: two identical halves, so moving by -50% loops seamlessly. */
+@keyframes tb-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.tb-marquee {
+  animation: tb-marquee 40s linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-marquee {
+    animation: none;
+  }
+}
+

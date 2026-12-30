@@ -36,16 +36,15 @@ export default function BottomCTAPopup() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: 100, scale: 0.8 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 100, scale: 0.8 }}
-          transition={{
-            duration: 0.5,
-            ease: [0.43, 0.13, 0.23, 0.96],
-          }}
+          // Flips up from lying flat, hinged on its bottom edge.
+          initial={{ opacity: 0, y: 40, rotateX: -70 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          exit={{ opacity: 0, y: 40, rotateX: -70 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformPerspective: 900, transformOrigin: "50% 100%" }}
           className='fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 max-w-sm sm:max-w-md'
         >
-          <div className='relative bg-white/50 backdrop-blur-md border-b border-white/20  rounded-xl sm:rounded-2xl shadow-sm overflow-hidden'>
+          <div className='relative bg-white/95 border border-tb-black/5 rounded-xl sm:rounded-2xl shadow-[0_24px_48px_-24px_rgba(0,90,120,0.35)] overflow-hidden'>
             {/* Subtle gradient overlay */}
             <div className='absolute inset-0 bg-gradient-to-br from-white/50 to-transparent pointer-events-none' />
 

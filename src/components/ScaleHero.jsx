@@ -114,7 +114,7 @@ export default function HeroTextScaler() {
   return (
     <div className='relative max-h-[70vh] md:max-h-[95vh] text-white overflow-hidden'>
       {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-4 md:px-8 md:py-6 transition-all duration-300 ${isScaled ? "bg-white/50 backdrop-blur-md border-b border-white/20 " : ""} ${isNavVisible ? "translate-y-0" : "-translate-y-full"}`}>
+      <nav className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-4 md:px-8 md:py-6 transition-all duration-300 ${isScaled ? "bg-white/85 border-b border-tb-black/5" : ""} ${isNavVisible ? "translate-y-0" : "-translate-y-full"}`}>
         <div className='flex items-center'>
           <div className='text-xl md:text-2xl font-bold  cursor-pointer'>
             <div className='z-20'>

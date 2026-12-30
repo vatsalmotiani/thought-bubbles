@@ -24,72 +24,35 @@ function useSceneSettings() {
 }
 
 // Stops drawing while the services card covers the whole screen and hides the scene.
+// The section's position is measured on resize; scrolling only compares numbers.
 function useSceneActive() {
   const [active, setActive] = useState(true);
   useEffect(() => {
     const services = document.getElementById("services");
-    const check = () => {
-      if (!services) return;
-      const rect = services.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // The card is pinned between these points (see CardHeroSection).
-      setActive(!(rect.top < -vh * 0.35 && rect.bottom > vh * 1.35));
+    if (!services) return;
+    let box = null;
+    const measure = () => {
+      const r = services.getBoundingClientRect();
+      box = { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+      check();
     };
-    check();
+    const check = () => {
+      if (!box) return;
+      const vh = window.innerHeight;
+      const top = box.top - window.scrollY;
+      const bottom = box.bottom - window.scrollY;
+      setActive(!(top < -vh * 0.35 && bottom > vh * 1.35));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
     window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
     };
   }, []);
   return active;
 }
-
-const MAX_ELEMENTS = 5;
-const MIN_THRESHOLD = Math.floor(MAX_ELEMENTS * 0.6);
-const vectors = ["/assets/vector2.png", "/assets/vector3.png", "/assets/vector4.png"];
-const SAFE_RADIUS = 120; // min distance between elements
-const FLOAT_AMPLITUDE_FACTOR = 2.4; // tweak this to control float movement globally
-
-// helper: distance check
-const isTooClose = (left, top, existing) => {
-  return existing.some((el) => {
-    const dx = ((left - el.left) * window.innerWidth) / 100; // convert % to px
-    const dy = ((top - el.top) * window.innerHeight) / 100;
-    return Math.sqrt(dx * dx + dy * dy) < SAFE_RADIUS;
-  });
-};
-
-const createElement = (id, existing = []) => {
-  let left, top;
-  let tries = 0;
-
-  do {
-    left = Math.random() * 100;
-    top = Math.random() * 100;
-    // push away from exact center
-    if (left > 35 && left < 65) {
-      left = Math.random() < 0.5 ? Math.random() * 30 : 70 + Math.random() * 30;
-    }
-    if (top > 35 && top < 65) {
-      top = Math.random() < 0.5 ? Math.random() * 30 : 70 + Math.random() * 30;
-    }
-    tries++;
-    if (tries > 50) break; // safety escape
-  } while (isTooClose(left, top, existing));
-
-  const size = 40 + Math.random() * 120;
-  const prominent = Math.random() < 0.2;
-  const amplitude = (prominent ? 60 : 25) * FLOAT_AMPLITUDE_FACTOR;
-  const delay = Math.random() * 4;
-  const duration = prominent ? 10 + Math.random() * 6 : 6 + Math.random() * 8;
-  const zIndex = prominent ? 2 : Math.floor(Math.random() * 2);
-  const img = vectors[Math.floor(Math.random() * vectors.length)];
-  const scrollType = Math.random() < 0.5 ? "fixed" : "absolute";
-
-  return { id, left, top, size, delay, duration, zIndex, amplitude, prominent, img, scrollType };
-};
 
 const BackgroundElements = () => {
   const settings = useSceneSettings();
@@ -107,51 +70,9 @@ const BackgroundElements = () => {
         />
       )}
       {settings && !use3D && <FloatingVectors />}
-      <PaperTexture />
     </div>
   );
 };
-
-// Paper texture laid over everything in the background.
-function PaperTexture() {
-  return (
-    <svg
-      className='absolute inset-0 w-full h-full opacity-[0.35] mix-blend-multiply'
-      aria-hidden='true'
-    >
-      <filter
-        id='paperNoise'
-        x='0'
-        y='0'
-        width='100%'
-        height='100%'
-      >
-        <feTurbulence
-          type='fractalNoise'
-          baseFrequency='0.8'
-          numOctaves='3'
-          stitchTiles='stitch'
-          seed='11'
-        />
-        <feColorMatrix
-          type='saturate'
-          values='0'
-        />
-        <feComponentTransfer>
-          <feFuncA
-            type='linear'
-            slope='0.12'
-          />
-        </feComponentTransfer>
-      </filter>
-      <rect
-        width='100%'
-        height='100%'
-        filter='url(#paperNoise)'
-      />
-    </svg>
-  );
-}
 
 // Fallback for browsers without WebGL: the flat bubble artwork floating around.
 function FloatingVectors() {

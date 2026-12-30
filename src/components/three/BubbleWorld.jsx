@@ -283,8 +283,9 @@ function AmbientBubbles({ count, reduceMotion }) {
   const bubbles = useMemo(() => {
     const rand = seeded(7);
     return Array.from({ length: count }, (_, i) => ({
-      z: -3 - rand() * 9,
-      x: rand() * 2 - 1,
+      z: -5 - rand() * 10,
+      // Kept toward the left and right edges, so they never sit behind text.
+      x: (i % 2 ? 1 : -1) * (0.55 + rand() * 0.45),
       y: rand(),
       r: 0.07 + rand() * 0.22,
       speed: 0.01 + rand() * 0.018,
@@ -315,8 +316,8 @@ function AmbientBubbles({ count, reduceMotion }) {
       key={i}
       radius={b.r}
       glass={b.glass}
-      wobble={0.25}
-      speed={1.6}
+      wobble={0.1}
+      speed={1.2}
       segments={32}
       reduceMotion={reduceMotion}
       interactive={false}
@@ -407,7 +408,7 @@ export default function BubbleWorld({ isMobile, isTouch, reduceMotion, active })
         dpr={dpr}
         frameloop={reduceMotion ? "demand" : active ? "always" : "never"}
         camera={{ position: [0, 0, CAMERA_Z], fov: FOV, near: 0.1, far: 60 }}
-        gl={{ antialias: !isMobile, alpha: false, powerPreference: "high-performance" }}
+        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
         eventSource={document.body}
         eventPrefix='client'
         onCreated={({ gl }) => {
@@ -439,7 +440,7 @@ export default function BubbleWorld({ isMobile, isTouch, reduceMotion, active })
           />
         </Rig>
         <AmbientBubbles
-          count={isMobile ? 6 : 11}
+          count={isMobile ? 5 : 9}
           reduceMotion={reduceMotion}
         />
       </Canvas>

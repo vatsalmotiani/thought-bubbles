@@ -1,63 +1,106 @@
 "use client";
-import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { useRef, useSyncExternalStore } from "react";
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { SERVICE_GROUPS } from "@/lib/site";
 
-// Services card: one panel per service group. The next panel wipes in over the
-// previous one as you scroll. The brand's bubble artwork replaces stock photos.
-const PANEL_STYLES = {
+// Services card: Creative (blue) first, then Tech (charcoal) grows out of a small
+// bubble until it fills the card. The brand's bubble artwork replaces stock photos.
+
+// Where the small "seed" bubble sits, and where the Tech panel grows from (percent of the card).
+const ORIGIN = { mobile: { x: 74, y: 40 }, desktop: { x: 63, y: 66 } };
+
+const subscribeMedia = (callback) => {
+  const mq = window.matchMedia("(min-width: 768px)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+};
+const getIsDesktop = () => window.matchMedia("(min-width: 768px)").matches;
+const getIsDesktopOnServer = () => true;
+
+const PANELS = {
   Creative: {
-    background: "radial-gradient(circle at 78% 30%, #5fd6f5 0%, #00B6E7 42%, #0098c4 100%)",
+    background: "radial-gradient(circle at 78% 28%, #6fdaf6 0%, #00B6E7 42%, #0094c0 100%)",
     label: "text-white/75",
-    bubbles: [
-      { src: "/assets/vector1.svg", className: "right-[-18%] top-[6%] w-[70vw] md:right-[-6%] md:top-[12%] md:w-[44vw] max-w-[620px] opacity-70" },
-      { src: "/assets/vector4.png", className: "right-[30%] bottom-[30%] w-[18vw] md:right-[34%] md:bottom-[16%] md:w-[9vw] max-w-[140px] opacity-80" },
-    ],
+    big: { src: "/assets/vector1.svg", className: "right-[-22%] top-[2%] w-[78vw] md:right-[-6%] md:top-[6%] md:w-[46vw] max-w-[640px] opacity-75" },
+    seed: "/assets/vector4.png",
   },
   Tech: {
-    background: "radial-gradient(circle at 78% 32%, rgba(0,182,231,0.28) 0%, rgba(0,182,231,0) 55%), #1E1E1E",
+    background: "radial-gradient(circle at 78% 30%, rgba(0,182,231,0.32) 0%, rgba(0,182,231,0) 55%), #1E1E1E",
     label: "text-tb-blue",
-    bubbles: [
-      { src: "/assets/vector5.svg", className: "right-[-20%] top-[4%] w-[72vw] md:right-[-4%] md:top-[10%] md:w-[42vw] max-w-[600px] opacity-90" },
-      { src: "/assets/vector2.png", className: "right-[34%] bottom-[34%] w-[16vw] md:right-[36%] md:bottom-[18%] md:w-[8vw] max-w-[130px] opacity-90" },
-    ],
+    big: { src: "/assets/vector5.svg", className: "right-[-24%] top-[0%] w-[80vw] md:right-[-4%] md:top-[4%] md:w-[44vw] max-w-[620px] opacity-95" },
+    seed: "/assets/vector2.png",
   },
 };
 
-function Panel({ group }) {
-  const style = PANEL_STYLES[group.name];
+// One service name that slides up into place as `progress` moves through its range.
+function RevealName({ children, progress, start, reduceMotion }) {
+  const y = useTransform(progress, [start, start + 0.12], ["110%", "0%"]);
+  const opacity = useTransform(progress, [start, start + 0.08], [0, 1]);
+  return (
+    <li className='overflow-hidden pb-[0.08em]'>
+      <motion.span
+        className='block'
+        style={reduceMotion ? undefined : { y, opacity }}
+      >
+        {children}
+      </motion.span>
+    </li>
+  );
+}
+
+function Panel({ group, progress, revealStart, stagger, origin, reduceMotion }) {
+  const panel = PANELS[group.name];
+  // Big bubble drifts up and turns slightly across the whole scroll.
+  const bigY = useTransform(progress, [0, 1], ["0%", "-14%"]);
+  const bigRotate = useTransform(progress, [0, 1], [0, 18]);
+
   return (
     <div
       className='absolute inset-0 overflow-hidden'
-      style={{ background: style.background }}
+      style={{ background: panel.background }}
     >
-      {style.bubbles.map((bubble) => (
-        <div
-          key={bubble.src}
-          aria-hidden='true'
-          className={`absolute aspect-square pointer-events-none ${bubble.className}`}
-        >
-          <Image
-            src={bubble.src}
-            alt=''
-            fill
-            sizes='(max-width: 768px) 70vw, 44vw'
-            className='object-contain'
-          />
-        </div>
-      ))}
+      <motion.div
+        aria-hidden='true'
+        className={`absolute aspect-square pointer-events-none ${panel.big.className}`}
+        style={reduceMotion ? undefined : { y: bigY, rotate: bigRotate }}
+      >
+        <Image
+          src={panel.big.src}
+          alt=''
+          fill
+          sizes='(max-width: 768px) 80vw, 46vw'
+          className='object-contain'
+        />
+      </motion.div>
+
+      {/* Seed bubble: the Tech panel grows out of this spot */}
+      <div
+        aria-hidden='true'
+        className='absolute w-[16vw] max-w-[120px] md:w-[8vw] aspect-square -translate-x-1/2 -translate-y-1/2 pointer-events-none'
+        style={{ left: `${origin.x}%`, top: `${origin.y}%` }}
+      >
+        <Image
+          src={panel.seed}
+          alt=''
+          fill
+          sizes='120px'
+          className='object-contain'
+        />
+      </div>
 
       <div className='relative h-full flex flex-col justify-end p-6 pb-20 md:p-12 md:pb-16 lg:p-16 lg:pb-20'>
-        <h3 className={`text-sm md:text-base mb-3 md:mb-5 ${style.label}`}>{group.name}</h3>
-        <ul className='flex flex-col gap-0.5 md:gap-1'>
-          {group.services.map((service) => (
-            <li
+        <h3 className={`text-sm md:text-base mb-3 md:mb-5 ${panel.label}`}>{group.name}</h3>
+        <ul className='flex flex-col text-[1.6rem] leading-tight sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white'>
+          {group.services.map((service, i) => (
+            <RevealName
               key={service}
-              className='text-[1.6rem] leading-tight sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white'
+              progress={progress}
+              start={revealStart + i * stagger}
+              reduceMotion={reduceMotion}
             >
               {service}
-            </li>
+            </RevealName>
           ))}
         </ul>
       </div>
@@ -67,23 +110,24 @@ function Panel({ group }) {
 
 export default function CardHeroSection() {
   const containerRef = useRef(null);
-  const panels = SERVICE_GROUPS;
+  const reduceMotion = useReducedMotion();
+  const isDesktop = useSyncExternalStore(subscribeMedia, getIsDesktop, getIsDesktopOnServer);
+  const origin = isDesktop ? ORIGIN.desktop : ORIGIN.mobile;
+  const [creative, tech] = SERVICE_GROUPS;
 
+  // Progress runs from when the card enters the screen until it has scrolled past.
+  // With a 260vh section the card is pinned from about 0.28 to 0.72:
+  // Creative names arrive as the card comes in, Tech grows at 0.38-0.55, its names follow.
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end start"],
+    offset: ["start end", "end start"],
   });
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 25, mass: 0.6 });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 25,
-    mass: 0.6,
-  });
-
-  // The second panel wipes in from the left over the first half of the scroll.
-  const clipPathValue = useTransform(smoothProgress, [0, 0.45], ["inset(0 100% 0 0)", "inset(0 0% 0 0)"]);
-  const secondBar = useTransform(smoothProgress, [0, 0.45], [0, 1]);
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], [1, 0.985, 0.95]);
+  // The Tech panel grows from the seed bubble to cover the whole card.
+  const clipPath = useTransform(progress, [0.38, 0.55], [`circle(0% at ${origin.x}% ${origin.y}%)`, `circle(150% at ${origin.x}% ${origin.y}%)`]);
+  const secondBar = useTransform(progress, [0.38, 0.55], [0, 1]);
+  const scale = useTransform(progress, [0.28, 0.72, 1], [1, 0.985, 0.95]);
 
   return (
     <section
@@ -91,7 +135,7 @@ export default function CardHeroSection() {
       aria-labelledby='services-heading'
       ref={containerRef}
       className='relative font-space'
-      style={{ height: `${panels.length * 100}vh` }}
+      style={{ height: "260vh" }}
     >
       <h2
         id='services-heading'
@@ -105,24 +149,31 @@ export default function CardHeroSection() {
           style={{ scale }}
           className='relative w-full h-full rounded-3xl overflow-hidden'
         >
-          <Panel group={panels[0]} />
+          <Panel
+            group={creative}
+            progress={progress}
+            revealStart={0.08}
+            stagger={0.025}
+            origin={origin}
+            reduceMotion={reduceMotion}
+          />
           <motion.div
             className='absolute inset-0'
-            style={{ clipPath: clipPathValue }}
+            style={{ clipPath }}
           >
-            <Panel group={panels[1]} />
+            <Panel
+              group={tech}
+              progress={progress}
+              revealStart={0.46}
+            stagger={0.03}
+              origin={origin}
+              reduceMotion={reduceMotion}
+            />
           </motion.div>
 
           {/* Shared line that stays in place while the panels change underneath */}
           <div className='absolute inset-x-0 top-0 z-10 p-6 md:p-12 lg:p-16 pointer-events-none'>
-            <motion.p
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 1, delay: 0.3 }}
-              className='max-w-md text-base md:text-lg lg:text-xl text-white leading-relaxed font-medium'
-            >
-              We craft unforgettable brand experiences using creativity, strategy, and design that connect with audiences everywhere.
-            </motion.p>
+            <p className='max-w-md text-base md:text-lg lg:text-xl text-white leading-relaxed font-medium'>We craft unforgettable brand experiences using creativity, strategy, and design that connect with audiences everywhere.</p>
           </div>
 
           {/* Progress: one bar per panel */}

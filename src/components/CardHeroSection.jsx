@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
 import useReducedMotion from "@/lib/useReducedMotion";
@@ -11,11 +11,7 @@ import { hasWebGL } from "@/lib/webgl";
 // The big bubble in each panel is a live 3D bubble when the browser supports it.
 const CardBubble = dynamic(() => import("./three/CardBubble"), { ssr: false });
 
-// Services card: Creative (blue) first, then Tech (charcoal) grows out of a small
-// bubble until it fills the card. The brand's bubble artwork replaces stock photos.
-
-// Where the small "seed" bubble sits, and where the Tech panel grows from (percent of the card).
-const ORIGIN = { mobile: { x: 74, y: 46 }, desktop: { x: 63, y: 66 } };
+// Services card: Creative (blue) first, then Tech (charcoal) wipes in from the left.
 
 const SERVICE_ICONS = {
   Branding: Shapes,
@@ -39,44 +35,34 @@ const ICON_SPOTS = [
   { x: 74, y: 90, size: 44, drift: 100, rotate: -6 },
 ];
 
-const subscribeMedia = (callback) => {
-  const mq = window.matchMedia("(min-width: 768px)");
-  mq.addEventListener("change", callback);
-  return () => mq.removeEventListener("change", callback);
-};
-const getIsDesktop = () => window.matchMedia("(min-width: 768px)").matches;
-const getIsDesktopOnServer = () => true;
-
 const PANELS = {
   Creative: {
     background: "radial-gradient(circle at 78% 28%, #6fdaf6 0%, #00B6E7 42%, #0094c0 100%)",
     headline: "Every brand starts as a thought.",
     label: "text-white/75",
     icon: "text-white/15",
-    big: { src: "/assets/vector1.svg", look: "light", flatOpacity: "opacity-75", className: "right-[-22%] top-[20%] w-[78vw] md:right-[-6%] md:top-[6%] md:w-[46vw] max-w-[640px]" },
-    seed: "/assets/vector4.png",
+    big: { src: "/assets/vector1.svg", look: "light", flatOpacity: "opacity-75", className: "right-[5%] top-[25%] w-[60vw] md:right-[7%] md:top-[12%] md:w-[36vw] max-w-[540px]" },
   },
   Tech: {
     background: "radial-gradient(circle at 78% 30%, rgba(0,182,231,0.32) 0%, rgba(0,182,231,0) 55%), #1E1E1E",
     headline: "Then we build it.",
     label: "text-tb-blue",
     icon: "text-tb-blue/25",
-    big: { src: "/assets/vector5.svg", look: "dark", flatOpacity: "opacity-95", className: "right-[-24%] top-[18%] w-[80vw] md:right-[-4%] md:top-[4%] md:w-[44vw] max-w-[620px]" },
-    seed: "/assets/vector2.png",
+    big: { src: "/assets/vector5.svg", look: "dark", flatOpacity: "opacity-95", className: "right-[5%] top-[22%] w-[60vw] md:right-[7%] md:top-[10%] md:w-[36vw] max-w-[540px]" },
   },
 };
 
 // One service name that slides up into place as `progress` moves through its range.
-// Each name flips up toward the viewer, hinged on its baseline.
+// One service name that rises into place from behind a mask as `progress` moves
+// through its range, with a slight lean that straightens as it lands.
 function RevealName({ children, progress, start, reduceMotion }) {
-  const y = useTransform(progress, [start, start + 0.12], ["60%", "0%"]);
-  const rotateX = useTransform(progress, [start, start + 0.12], [-85, 0]);
-  const opacity = useTransform(progress, [start, start + 0.08], [0, 1]);
+  const y = useTransform(progress, [start, start + 0.1], ["105%", "0%"]);
+  const rotate = useTransform(progress, [start, start + 0.1], [4, 0]);
   return (
-    <li>
+    <li className='overflow-hidden pb-[0.06em]'>
       <motion.span
-        className='block'
-        style={reduceMotion ? undefined : { y, rotateX, opacity, transformPerspective: 700, transformOrigin: "50% 100%" }}
+        className='block origin-bottom-left'
+        style={reduceMotion ? undefined : { y, rotate }}
       >
         {children}
       </motion.span>
@@ -105,7 +91,7 @@ function DriftIcon({ Icon, spot, progress, pointer, className, reduceMotion }) {
   );
 }
 
-function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceMotion, webgl }) {
+function Panel({ group, progress, pointer, revealStart, stagger, reduceMotion, webgl, contentX, contentOpacity }) {
   const panel = PANELS[group.name];
   // Big bubble drifts up and turns slightly across the whole scroll, and sits
   // nearest the viewer: it moves furthest when the card tilts.
@@ -154,24 +140,9 @@ function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceM
         />
       ))}
 
-      {/* Seed bubble: the Tech panel grows out of this spot */}
-      <div
-        aria-hidden='true'
-        className='absolute w-[16vw] max-w-[120px] md:w-[8vw] aspect-square -translate-x-1/2 -translate-y-1/2 pointer-events-none'
-        style={{ left: `${origin.x}%`, top: `${origin.y}%` }}
-      >
-        <Image
-          src={panel.seed}
-          alt=''
-          fill
-          sizes='120px'
-          className='object-contain'
-        />
-      </div>
-
       <motion.div
         className='relative h-full flex flex-col justify-between p-6 pb-20 md:p-12 md:pb-16 lg:p-16 lg:pb-20'
-        style={reduceMotion ? undefined : { x: textX, y: textY }}
+        style={reduceMotion ? { opacity: contentOpacity } : { x: contentX ? contentX : textX, y: textY, opacity: contentOpacity }}
       >
         <p className='max-w-[11ch] text-[2.4rem] sm:text-6xl lg:text-[5.5rem] text-white leading-[0.98] font-semibold tracking-[-0.03em]'
           style={{ textWrap: "balance" }}
@@ -219,8 +190,6 @@ function usePointer(enabled) {
 export default function CardHeroSection() {
   const containerRef = useRef(null);
   const reduceMotion = useReducedMotion();
-  const isDesktop = useSyncExternalStore(subscribeMedia, getIsDesktop, getIsDesktopOnServer);
-  const origin = isDesktop ? ORIGIN.desktop : ORIGIN.mobile;
   const [creative, tech] = SERVICE_GROUPS;
   const pointer = usePointer(!reduceMotion);
   const [webgl, setWebgl] = useState(false);
@@ -231,16 +200,28 @@ export default function CardHeroSection() {
 
   // Progress runs from when the card enters the screen until it has scrolled past.
   // With a 260vh section the card is pinned from about 0.28 to 0.72:
-  // Creative names arrive as the card comes in, Tech grows at 0.38-0.55, its names follow.
+  // Creative names arrive as the card comes in, Tech wipes in at 0.36-0.52, its names follow.
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"],
   });
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 25, mass: 0.6 });
 
-  // The Tech panel grows from the seed bubble to cover the whole card.
-  const clipPath = useTransform(progress, [0.38, 0.55], [`circle(0% at ${origin.x}% ${origin.y}%)`, `circle(150% at ${origin.x}% ${origin.y}%)`]);
-  const secondBar = useTransform(progress, [0.38, 0.55], [0, 1]);
+  // The Tech panel wipes in from the left, as in the original card. Its content
+  // slides in a little behind the edge, and the Creative content drifts away.
+  const WIPE = [0.36, 0.52];
+  const clipPath = useTransform(progress, WIPE, ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]);
+  const techX = useTransform([progress, pointer.x], ([p, px]) => {
+    const k = Math.min(1, Math.max(0, (p - WIPE[0]) / (WIPE[1] - WIPE[0])));
+    return `calc(${(1 - k) * -14}% + ${px * -10}px)`;
+  });
+  const creativeX = useTransform([progress, pointer.x], ([p, px]) => {
+    const k = Math.min(1, Math.max(0, (p - WIPE[0]) / (WIPE[1] - WIPE[0])));
+    return `calc(${k * 10}% + ${px * -10}px)`;
+  });
+  const secondBar = useTransform(progress, WIPE, [0, 1]);
+  // Creative text fades as the wipe starts, so the incoming Tech text never overlaps it.
+  const creativeOpacity = useTransform(progress, [WIPE[0], WIPE[0] + 0.07], [1, 0]);
   const scale = useTransform(progress, [0.1, 0.28, 0.72, 1], [0.92, 1, 0.985, 0.95]);
   // The card tips up from lying back as it arrives, tips away as it leaves,
   // and leans a few degrees toward the pointer while pinned.
@@ -274,8 +255,9 @@ export default function CardHeroSection() {
             pointer={pointer}
             webgl={webgl}
             revealStart={0.08}
-            stagger={0.025}
-            origin={origin}
+            stagger={0.02}
+            contentX={creativeX}
+            contentOpacity={creativeOpacity}
             reduceMotion={reduceMotion}
           />
           <motion.div
@@ -287,9 +269,9 @@ export default function CardHeroSection() {
               progress={progress}
               pointer={pointer}
               webgl={webgl}
-              revealStart={0.46}
-              stagger={0.03}
-              origin={origin}
+              revealStart={0.44}
+              stagger={0.025}
+              contentX={techX}
               reduceMotion={reduceMotion}
             />
           </motion.div>

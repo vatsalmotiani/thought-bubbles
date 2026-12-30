@@ -98,3 +98,24 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/* Loading background: plain CSS so it runs before JavaScript has loaded.
+   A gentle shift between brand blues shows the page is loading. */
+@keyframes tb-loading-shade {
+  0%,
+  100% {
+    background-color: #00b6e7;
+  }
+  50% {
+    background-color: #4fcdef;
+  }
+}
+.tb-loading-bg {
+  background-color: #00b6e7;
+  animation: tb-loading-shade 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-loading-bg {
+    animation: none;
+  }
+}

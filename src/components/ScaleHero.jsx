@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import useReducedMotion from "@/lib/useReducedMotion";
 import Image from "next/image";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
@@ -173,7 +174,7 @@ export default function HeroTextScaler() {
                 style={{ lineHeight: "1.2", transformOrigin: "50% 100%", transformPerspective: 900 }}
                 initial={reduceMotion ? false : { opacity: 0, rotateX: 75, y: "0.35em" }}
                 animate={revealed || reduceMotion ? { opacity: 1, rotateX: 0, y: "0em" } : undefined}
-                transition={{ duration: 1.3, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 1.3, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
               >
                 {line}
               </motion.span>

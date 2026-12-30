@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import useReducedMotion from "@/lib/useReducedMotion";
 
 // Two tapes crossing in 3D: the blue one in front, a charcoal one behind running the
 // other way. As the section scrolls past, they swing through perspective like ribbons.

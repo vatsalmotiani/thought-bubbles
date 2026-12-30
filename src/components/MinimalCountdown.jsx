@@ -1,5 +1,6 @@
 "use client";
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import useReducedMotion from "@/lib/useReducedMotion";
 import { useRef, useState, useEffect } from "react";
 import { FOUNDING_YEAR } from "@/lib/site";
 

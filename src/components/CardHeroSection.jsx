@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { motion, useScroll, useTransform, useSpring, useMotionValue, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import useReducedMotion from "@/lib/useReducedMotion";
 import Image from "next/image";
 import { Shapes, PenLine, Megaphone, MessageCircle, Clapperboard, PenTool, Printer, Code2, LayoutTemplate, Smartphone } from "lucide-react";
 import { SERVICE_GROUPS } from "@/lib/site";

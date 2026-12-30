@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import useReducedMotion from "@/lib/useReducedMotion";
 import { ArrowUp } from "react-feather";
 import { CONTACT, SITE_NAME } from "@/lib/site";
 
@@ -25,7 +26,7 @@ function FlipHeading({ text, className }) {
             initial={reduceMotion ? false : { rotateX: -95, opacity: 0, y: "0.2em" }}
             whileInView={{ rotateX: 0, opacity: 1, y: "0em" }}
             viewport={{ once: true, margin: "-10% 0px" }}
-            transition={{ duration: 0.9, delay: i * 0.045, ease: [0.16, 1, 0.3, 1] }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.9, delay: i * 0.045, ease: [0.16, 1, 0.3, 1] }}
           >
             {char}
           </motion.span>
@@ -66,7 +67,7 @@ export default function Footer() {
               initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: -30 }}
               whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
               viewport={{ once: true, margin: "-10% 0px" }}
-              transition={{ duration: 0.9, delay: 0.35 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.9, delay: 0.35 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformPerspective: 800, transformOrigin: "50% 100%" }}
             >
               <p className='text-sm text-tb-body mb-2'>{item.label}</p>

@@ -1,20 +1,24 @@
 // components/CustomCursor.js
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+
+// Touch devices and small screens get no custom cursor. Checked once in the browser; the server renders it.
+const subscribeNoop = () => () => {};
+const getIsMobile = () => window.innerWidth < 768 || "ontouchstart" in window;
+const getIsMobileOnServer = () => false;
 
 const CustomCursor = () => {
   const [cursorState, setCursorState] = useState("default"); // "default" | "hover" | "hidden"
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useSyncExternalStore(subscribeNoop, getIsMobile, getIsMobileOnServer);
 
   const mouse = useRef({ x: 0, y: 0 });
   const follower = useRef({ x: 0, y: 0 });
   const cursorRef = useRef(null);
 
   useEffect(() => {
-    const mobileCheck = window.innerWidth < 768 || "ontouchstart" in window;
-    setIsMobile(mobileCheck);
-    if (mobileCheck) return;
+    if (isMobile) return;
+    let frame;
 
     const ease = 0.1;
 
@@ -33,7 +37,7 @@ const CustomCursor = () => {
         cursorRef.current.style.top = `${follower.current.y}px`;
       }
 
-      requestAnimationFrame(animate);
+      frame = requestAnimationFrame(animate);
     };
 
     const handleMouseOver = (e) => {
@@ -67,11 +71,12 @@ const CustomCursor = () => {
     animate();
 
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("mousemove", updateMouse);
       document.removeEventListener("mouseover", handleMouseOver);
       document.removeEventListener("mouseout", handleMouseOut);
     };
-  }, []);
+  }, [isMobile]);
 
   if (isMobile) return null;
 

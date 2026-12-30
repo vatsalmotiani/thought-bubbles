@@ -1,13 +1,20 @@
 "use client";
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
-import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import { useRef, useEffect, useState, useCallback, useMemo, useSyncExternalStore } from "react";
 import Image from "next/image";
+
+const subscribeResize = (callback) => {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+};
+const getWindowWidth = () => window.innerWidth;
+const getServerWindowWidth = () => 0;
 
 export default function CountdownScroll() {
   const containerRef = useRef(null);
   const yearRef = useRef(null);
   const [isComplete, setIsComplete] = useState(false);
-  const [windowWidth, setWindowWidth] = useState(0);
+  const windowWidth = useSyncExternalStore(subscribeResize, getWindowWidth, getServerWindowWidth);
 
   // ---------------------- CONFIG ----------------------
   const AUTO_SCROLL_PX_PER_SEC = 800;
@@ -16,13 +23,6 @@ export default function CountdownScroll() {
   const COUNTDOWN_SPEED = 1300;
   // -----------------------------------------------------
 
-  // Set window width on mount
-  useEffect(() => {
-    setWindowWidth(window.innerWidth);
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,

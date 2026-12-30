@@ -6,7 +6,7 @@ import { useState } from "react";
 const IS_STATIC = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
 export default function FooterContactForm() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     name: "",
     email: "",
     phone: "",
@@ -14,7 +14,7 @@ export default function FooterContactForm() {
     message: "",
     honeypot: "",
     timestamp: Date.now(),
-  });
+  }));
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);

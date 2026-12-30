@@ -26,7 +26,6 @@ export default function MinimalCountdown() {
 
   useEffect(() => {
     const toYear = (p) => Math.round(FOUNDING_YEAR + p * (currentYear - FOUNDING_YEAR));
-    setDisplayedYear(toYear(smoothYearProgress.get()));
     return smoothYearProgress.on("change", (p) => setDisplayedYear(toYear(p)));
   }, [smoothYearProgress, currentYear]);
 

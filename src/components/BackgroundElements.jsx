@@ -52,12 +52,16 @@ const BackgroundElements = () => {
   const [elements, setElements] = useState([]);
 
   // initial placement
+  // Positions are random and use the window size, so they are created in the browser after mount.
   useEffect(() => {
-    const newEls = [];
-    for (let i = 0; i < MAX_ELEMENTS; i++) {
-      newEls.push(createElement(i, newEls));
-    }
-    setElements(newEls);
+    const frame = requestAnimationFrame(() => {
+      const newEls = [];
+      for (let i = 0; i < MAX_ELEMENTS; i++) {
+        newEls.push(createElement(i, newEls));
+      }
+      setElements(newEls);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // regen loop

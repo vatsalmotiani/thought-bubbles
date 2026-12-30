@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import useReducedMotion from "@/lib/useReducedMotion";
-import Image from "next/image";
+import LogoBubbles from "./LogoBubbles";
 import { Shapes, PenLine, Megaphone, MessageCircle, Clapperboard, PenTool, Printer, Code2, LayoutTemplate, Smartphone } from "lucide-react";
 import { SERVICE_GROUPS } from "@/lib/site";
 
@@ -31,22 +31,21 @@ const ICON_SPOTS = [
   { x: 74, y: 90, size: 44, drift: 100, rotate: -6 },
 ];
 
+// Flat panels, as the identity is flat: solid brand colours and the logo mark itself.
 const PANELS = {
   Creative: {
-    background: "radial-gradient(circle at 78% 28%, #6fdaf6 0%, #00B6E7 42%, #0094c0 100%)",
+    background: "#00B6E7",
     headline: "Every brand starts as a thought.",
-    label: "text-white/75",
-    icon: "text-white/15",
-    big: { src: "/assets/vector1.svg", opacity: "opacity-75", className: "right-[5%] top-[25%] w-[60vw] md:right-[7%] md:top-[12%] md:w-[36vw] max-w-[540px]" },
+    label: "text-white/80",
+    icon: "text-white/25",
+    logo: "#ffffff",
   },
   Tech: {
-    // Charcoal lit by brand blue: a strong glow behind the bubble, a softer one bottom-left.
-    background:
-      "radial-gradient(circle at 80% 24%, rgba(0,182,231,0.62) 0%, rgba(0,182,231,0) 46%), radial-gradient(circle at 6% 100%, rgba(0,182,231,0.38) 0%, rgba(0,182,231,0) 42%), linear-gradient(155deg, #123542 0%, #1E1E1E 52%, #14262e 100%)",
+    background: "#1E1E1E",
     headline: "Then we build it.",
     label: "text-tb-blue",
     icon: "text-tb-blue/40",
-    big: { src: "/assets/vector5.svg", opacity: "opacity-100", className: "right-[5%] top-[22%] w-[60vw] md:right-[7%] md:top-[10%] md:w-[36vw] max-w-[540px]" },
+    logo: "#00B6E7",
   },
 };
 
@@ -86,9 +85,8 @@ function DriftIcon({ Icon, spot, progress, className, reduceMotion }) {
 
 function Panel({ group, progress, revealStart, stagger, reduceMotion, contentX, contentOpacity }) {
   const panel = PANELS[group.name];
-  // Big bubble drifts up and turns slightly across the whole scroll.
-  const bigY = useTransform(progress, [0, 1], ["0%", "-14%"]);
-  const bigRotate = useTransform(progress, [0, 1], [0, 18]);
+  // The logo rises a little across the whole scroll; its bubbles also part (LogoBubbles).
+  const logoY = useTransform(progress, [0, 1], ["4%", "-8%"]);
 
   return (
     <div
@@ -97,15 +95,14 @@ function Panel({ group, progress, revealStart, stagger, reduceMotion, contentX, 
     >
       <motion.div
         aria-hidden='true'
-        className={`absolute aspect-square pointer-events-none will-change-transform ${panel.big.className} ${panel.big.opacity}`}
-        style={reduceMotion ? undefined : { y: bigY, rotate: bigRotate }}
+        className='absolute right-[4%] top-[20%] w-[58vw] md:right-[6%] md:top-[8%] md:w-[33vw] max-w-[500px] pointer-events-none will-change-transform'
+        style={reduceMotion ? undefined : { y: logoY }}
       >
-        <Image
-          src={panel.big.src}
-          alt=''
-          fill
-          sizes='(max-width: 768px) 60vw, 36vw'
-          className='object-contain'
+        <LogoBubbles
+          className='w-full h-auto'
+          color={panel.logo}
+          progress={progress}
+          reduceMotion={reduceMotion}
         />
       </motion.div>
 

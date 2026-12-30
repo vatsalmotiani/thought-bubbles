@@ -32,9 +32,9 @@ const CustomCursor = () => {
       follower.current.x += dx * ease;
       follower.current.y += dy * ease;
 
+      // Moved with a transform, which skips layout, instead of left/top.
       if (cursorRef.current) {
-        cursorRef.current.style.left = `${follower.current.x}px`;
-        cursorRef.current.style.top = `${follower.current.y}px`;
+        cursorRef.current.style.translate = `${follower.current.x}px ${follower.current.y}px`;
       }
 
       frame = requestAnimationFrame(animate);
@@ -93,7 +93,7 @@ const CustomCursor = () => {
         height: "40px",
         transform: scale,
         transition: "transform 0.4s ease-out",
-        willChange: "transform, left, top",
+        willChange: "transform, translate",
       }}
     >
       {/* Default cursor */}

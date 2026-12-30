@@ -120,19 +120,76 @@ html {
   }
 }
 
-/* Endless tape text: two identical halves, so moving by -50% loops seamlessly. */
-@keyframes tb-marquee {
+/* Endless tape text, same speed and travel as the original framer-motion loop. */
+@keyframes tb-tape {
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
-.tb-marquee {
-  animation: tb-marquee 40s linear infinite;
+.tb-tape {
+  animation: tb-tape 20s linear infinite;
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-marquee {
+  .tb-tape {
     animation: none;
   }
 }
 
+/* Background bubbles: bob up and down, swell slightly and rock, on the compositor. */
+@keyframes tb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: var(--o-from);
+  }
+  33% {
+    rotate: 3deg;
+  }
+  50% {
+    transform: translate3d(0, var(--amp), 0) scale(var(--grow));
+    opacity: var(--o-mid);
+  }
+  66% {
+    rotate: -3deg;
+  }
+}
+@keyframes tb-fade-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.tb-float {
+  animation: tb-float 8s ease-in-out infinite backwards;
+  will-change: transform, opacity;
+}
+.tb-float > * {
+  animation: tb-fade-in 1.2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-float,
+  .tb-float > * {
+    animation: none;
+  }
+}
+
+/* Legacy section bubbles: slow bob once they have flown in. */
+@keyframes tb-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+.tb-bob {
+  animation: tb-bob 7s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-bob {
+    animation: none;
+  }
+}

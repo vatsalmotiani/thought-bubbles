@@ -3,11 +3,12 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-const textLines = [
-  { id: 1, initial: "We craft digital", scaled: "We craft digital" },
-  { id: 2, initial: "experiences with", scaled: "experiences with" },
-  { id: 3, initial: "care and speed", scaled: "care and speed" },
-];
+const textLines = ["We craft digital", "experiences with", "care and speed"];
+
+// Both sizes share one shape, clamp(min(a, b), c, d), so the size change between them animates smoothly.
+// min() keeps the large size small enough for each line to fit on 320px phones.
+const HERO_SIZE = "clamp(min(10vw, 2.5rem), 8vw, 8rem)";
+const HERO_SIZE_SCALED = "clamp(min(10vw, 1.75rem), 5vw, 3.5rem)";
 
 export default function HeroTextScaler() {
   const [isScaled, setIsScaled] = useState(false);
@@ -103,10 +104,10 @@ export default function HeroTextScaler() {
           <motion.h1
             className='text-tb-black font-[600]'
             initial={{
-              fontSize: "clamp(min(10vw, 2.5rem), 8vw, 8rem)",
+              fontSize: HERO_SIZE,
             }}
             animate={{
-              fontSize: isScaled ? "clamp(1.75rem, 5vw, 3.5rem)" : "clamp(min(10vw, 2.5rem), 8vw, 8rem)",
+              fontSize: isScaled ? HERO_SIZE_SCALED : HERO_SIZE,
             }}
             transition={{
               duration: 1.2,
@@ -114,32 +115,13 @@ export default function HeroTextScaler() {
             }}
           >
             {textLines.map((line) => (
-              <motion.span
-                key={line.id}
-                className='block relative h-[1.2em] whitespace-nowrap'
-                style={{ lineHeight: "1.6" }}
+              <span
+                key={line}
+                className='block whitespace-nowrap'
+                style={{ lineHeight: "1.2" }}
               >
-                <motion.span
-                  className='absolute left-0 top-0'
-                  initial={{ opacity: 1 }}
-                  animate={{
-                    opacity: isScaled ? 0 : 1,
-                  }}
-                  transition={{ duration: 0.8, ease: [0.43, 0.13, 0.23, 0.96] }}
-                >
-                  {line.initial}
-                </motion.span>
-                <motion.span
-                  className='absolute left-0 top-0'
-                  initial={{ opacity: 0 }}
-                  animate={{
-                    opacity: isScaled ? 1 : 0,
-                  }}
-                  transition={{ duration: 0.8, ease: [0.43, 0.13, 0.23, 0.96] }}
-                >
-                  {line.scaled}
-                </motion.span>
-              </motion.span>
+                {line}
+              </span>
             ))}
           </motion.h1>
 

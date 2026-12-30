@@ -1,6 +1,5 @@
 import InfiniteScroller from "@/components/InfiniteScroller";
 import Footer from "@/components/Footer";
-import WorkDisplayTiles from "@/components/WorkDisplayTiles";
 import CardHeroSection from "@/components/CardHeroSection";
 import HeroTextScaler from "@/components/ScaleHero";
 import BottomCTAPopup from "@/components/BottomCTA";
@@ -13,10 +12,7 @@ export default function Home() {
       <HeroTextScaler />
       <CardHeroSection />
       <MinimalCountdown />
-      <section id='work'>
-        <InfiniteScroller text={"Our Work"} />
-        <WorkDisplayTiles />
-      </section>
+      {/* "Our Work" section hidden until case studies are ready (see WorkDisplayTiles). */}
       <section id='contact'>
         <InfiniteScroller text={"Get In Touch"} />
         <Footer />

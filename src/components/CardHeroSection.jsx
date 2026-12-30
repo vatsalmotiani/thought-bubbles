@@ -10,8 +10,6 @@ export default function CardHeroSection() {
 
   const containerRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isHovering, setIsHovering] = useState(false);
-  const [cursorPosition, setCursorPosition] = useState({ x: 0, y: 0 });
 
   // ----- scroll tracking -----
   const { scrollYProgress } = useScroll({
@@ -56,39 +54,11 @@ export default function CardHeroSection() {
     return () => unsubscribe();
   }, [imageProgress, totalImages, currentIndex]);
 
-  // ----- cursor tracking -----
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setCursorPosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  // ----- click scroll -----
-  const handleCardClick = (e) => {
-    e.preventDefault();
-    const element = document.querySelector("#work");
-    if (element) element.scrollIntoView({ behavior: "smooth" });
-  };
-
   const totalHeight = `${totalImages * 100}vh`;
   const showNextImage = currentIndex < totalImages - 1;
 
   return (
     <>
-      <style
-        jsx
-        global
-      >{`
-        .hide-cursor-on-card {
-          cursor: none !important;
-        }
-        .hide-cursor-on-card * {
-          cursor: none !important;
-        }
-      `}</style>
-
       <div
         ref={containerRef}
         className='relative'
@@ -97,11 +67,7 @@ export default function CardHeroSection() {
         <div className='sticky top-0 h-screen flex items-center justify-center p-4'>
           <motion.div
             style={{ scale }}
-            className='relative w-full h-full rounded-3xl overflow-hidden hide-cursor-on-card'
-            onMouseEnter={() => setIsHovering(true)}
-            onMouseLeave={() => setIsHovering(false)}
-            onMouseMove={handleMouseMove}
-            onClick={handleCardClick}
+            className='relative w-full h-full rounded-3xl overflow-hidden'
           >
             {/* Current image */}
             <div className='absolute inset-0'>
@@ -167,56 +133,6 @@ export default function CardHeroSection() {
               </div>
             </div>
 
-            {/* Center CTA */}
-            <motion.div
-              className='absolute inset-0 flex items-center justify-center pointer-events-none z-20'
-              animate={{
-                opacity: isHovering ? 0 : 1,
-                scale: isHovering ? 0.5 : 1,
-              }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              <motion.div
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 1, duration: 0.5, type: "spring" }}
-                className='w-24 h-24 md:w-32 md:h-32 rounded-full bg-white flex items-center justify-center shadow-2xl'
-              >
-                <span className='text-black font-bold text-xs md:text-sm tracking-wider text-center leading-tight'>
-                  OUR
-                  <br />
-                  WORK
-                </span>
-              </motion.div>
-            </motion.div>
-
-            {/* Cursor */}
-            {isHovering && (
-              <motion.div
-                className='absolute pointer-events-none z-30 hidden md:block'
-                style={{
-                  left: 0,
-                  top: 0,
-                  x: cursorPosition.x - 60,
-                  y: cursorPosition.y - 60,
-                }}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0, opacity: 0 }}
-                transition={{
-                  scale: { type: "spring", stiffness: 400, damping: 25 },
-                  opacity: { duration: 0.2 },
-                }}
-              >
-                <div className='w-[120px] h-[120px] rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-2xl border-2 border-white'>
-                  <span className='text-black font-bold text-xs tracking-wider text-center leading-tight'>
-                    OUR
-                    <br />
-                    WORK
-                  </span>
-                </div>
-              </motion.div>
-            )}
           </motion.div>
         </div>
       </div>

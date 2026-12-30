@@ -21,7 +21,7 @@ export const SERVICES = SERVICE_GROUPS.flatMap((group) => group.services);
 // The only ways to contact the agency. Shown in the footer and in structured data.
 export const CONTACT = {
   emails: ["manoj.motiani@thoughtbubbles.in"],
-  phones: [{ display: "+91 98765 43210", tel: "+919876543210" }],
+  phones: [{ display: "+91 98202 23463", tel: "+919820223463" }],
 };
 
 // Profiles used only to identify the business to search engines (schema.org sameAs).

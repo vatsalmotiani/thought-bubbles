@@ -1,10 +1,9 @@
 "use client";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { ArrowUp } from "react-feather";
 import { CONTACT, SITE_NAME } from "@/lib/site";
 
-// Email and phone are the only ways to contact the agency, so they are the footer's main content.
+// Email and phone are the only ways to contact the agency, so they lead the footer.
 export default function Footer() {
   const year = new Date().getFullYear();
 
@@ -19,66 +18,65 @@ export default function Footer() {
   ];
 
   return (
-    <footer className='relative overflow-hidden bg-transparent font-space'>
-      <div className='relative z-10 mx-auto max-w-7xl px-5 md:px-10 lg:px-16 py-12 md:py-16'>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          viewport={{ once: true }}
-          className='flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-16'
-        >
-          <Image
-            src='/tb-logo.svg'
-            width={917}
-            height={439}
-            className='h-auto w-[150px] sm:w-[180px] lg:w-[220px] shrink-0'
-            alt={SITE_NAME}
-          />
+    <footer className='relative bg-transparent font-space'>
+      <div className='mx-auto max-w-6xl px-5 md:px-10 pt-10 pb-8 md:pt-16 md:pb-10'>
+        <h2 className='text-5xl sm:text-6xl lg:text-8xl font-semibold tracking-tight leading-none text-tb-black'>Let&apos;s talk.</h2>
 
-          <address className='not-italic flex flex-col gap-6 md:gap-7 min-w-0'>
-            {contacts.map((item) => (
-              <div
-                key={item.href}
-                className='min-w-0'
+        <address className='not-italic mt-10 md:mt-16 grid border-t border-tb-black/15 md:grid-cols-2'>
+          {contacts.map((item, i) => (
+            <div
+              key={item.href}
+              className={`min-w-0 py-6 md:py-8 ${i > 0 ? "border-t border-tb-black/15 md:border-t-0 md:border-l md:pl-10" : "md:pr-10"}`}
+            >
+              <p className='text-sm text-tb-body mb-2'>{item.label}</p>
+              <a
+                href={item.href}
+                className='group cursor-effect-text relative inline-block max-w-full break-words text-xl sm:text-2xl lg:text-[1.75rem] font-medium text-tb-black focus-visible:outline-none'
               >
-                <p className='text-sm text-tb-body mb-1'>{item.label}</p>
-                <a
-                  href={item.href}
-                  className='cursor-effect-text inline-block max-w-full break-words text-xl sm:text-2xl lg:text-3xl font-medium text-tb-black hover:text-tb-blue focus-visible:text-tb-blue focus-visible:outline-none focus-visible:underline underline-offset-4 transition-colors duration-200 py-1'
-                >
-                  {item.label === "Email" ? (
-                    <>
-                      {item.value.split("@")[0]}@<wbr />
-                      {item.value.split("@")[1]}
-                    </>
-                  ) : (
-                    item.value
-                  )}
-                </a>
-              </div>
-            ))}
-          </address>
-        </motion.div>
+                {item.label === "Email" ? (
+                  <>
+                    {item.value.split("@")[0]}@<wbr />
+                    {item.value.split("@")[1]}
+                  </>
+                ) : (
+                  item.value
+                )}
+                <span
+                  aria-hidden='true'
+                  className='absolute left-0 -bottom-1 h-[2px] w-full origin-left scale-x-0 bg-tb-blue transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none'
+                />
+              </a>
+            </div>
+          ))}
+        </address>
 
-        <div className='border-t border-dashed border-tb-body/20 pt-6 mt-12 md:mt-16 flex items-center justify-between gap-4'>
-          <p
-            className='text-xs sm:text-sm text-gray-500'
-            suppressHydrationWarning
-          >
-            © {year} {SITE_NAME}. All rights reserved.
-          </p>
+        <div className='border-t border-tb-black/15 pt-6 flex items-center justify-between gap-4'>
+          <div className='flex items-center gap-4 min-w-0'>
+            <Image
+              src='/tb-logo.svg'
+              width={917}
+              height={439}
+              className='h-auto w-[72px] sm:w-[84px] shrink-0'
+              alt={SITE_NAME}
+            />
+            <p
+              className='text-xs sm:text-sm text-tb-body'
+              suppressHydrationWarning
+            >
+              © {year} {SITE_NAME}
+            </p>
+          </div>
 
           <button
             type='button'
             onClick={scrollToTop}
             aria-label='Back to top'
-            className='shrink-0 p-3 rounded-full border bg-white/80 shadow-sm cursor-effect-text hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tb-blue transition'
+            className='group shrink-0 flex items-center gap-2 text-sm text-tb-body hover:text-tb-black focus-visible:text-tb-black focus-visible:outline-none cursor-effect-text transition-colors'
           >
-            <ArrowUp
-              size={16}
-              className='text-tb-black'
-            />
+            <span className='hidden sm:inline'>Back to top</span>
+            <span className='p-2.5 rounded-full border border-tb-black/15 group-hover:border-tb-black/40 transition-colors'>
+              <ArrowUp size={14} />
+            </span>
           </button>
         </div>
       </div>

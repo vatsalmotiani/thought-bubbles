@@ -1,9 +1,14 @@
 "use client";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform, useSpring, useMotionValue, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { Shapes, PenLine, Megaphone, MessageCircle, Clapperboard, PenTool, Printer, Code2, LayoutTemplate, Smartphone } from "lucide-react";
 import { SERVICE_GROUPS } from "@/lib/site";
+import { hasWebGL } from "@/lib/webgl";
+
+// The big bubble in each panel is a live 3D bubble when the browser supports it.
+const CardBubble = dynamic(() => import("./three/CardBubble"), { ssr: false });
 
 // Services card: Creative (blue) first, then Tech (charcoal) grows out of a small
 // bubble until it fills the card. The brand's bubble artwork replaces stock photos.
@@ -47,7 +52,7 @@ const PANELS = {
     headline: "Every brand starts as a thought.",
     label: "text-white/75",
     icon: "text-white/15",
-    big: { src: "/assets/vector1.svg", className: "right-[-22%] top-[20%] w-[78vw] md:right-[-6%] md:top-[6%] md:w-[46vw] max-w-[640px] opacity-75" },
+    big: { src: "/assets/vector1.svg", look: "light", flatOpacity: "opacity-75", className: "right-[-22%] top-[20%] w-[78vw] md:right-[-6%] md:top-[6%] md:w-[46vw] max-w-[640px]" },
     seed: "/assets/vector4.png",
   },
   Tech: {
@@ -55,7 +60,7 @@ const PANELS = {
     headline: "Then we build it.",
     label: "text-tb-blue",
     icon: "text-tb-blue/25",
-    big: { src: "/assets/vector5.svg", className: "right-[-24%] top-[18%] w-[80vw] md:right-[-4%] md:top-[4%] md:w-[44vw] max-w-[620px] opacity-95" },
+    big: { src: "/assets/vector5.svg", look: "dark", flatOpacity: "opacity-95", className: "right-[-24%] top-[18%] w-[80vw] md:right-[-4%] md:top-[4%] md:w-[44vw] max-w-[620px]" },
     seed: "/assets/vector2.png",
   },
 };
@@ -99,7 +104,7 @@ function DriftIcon({ Icon, spot, progress, pointer, className, reduceMotion }) {
   );
 }
 
-function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceMotion }) {
+function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceMotion, webgl }) {
   const panel = PANELS[group.name];
   // Big bubble drifts up and turns slightly across the whole scroll, and sits
   // nearest the viewer: it moves furthest when the card tilts.
@@ -117,16 +122,23 @@ function Panel({ group, progress, pointer, revealStart, stagger, origin, reduceM
     >
       <motion.div
         aria-hidden='true'
-        className={`absolute aspect-square pointer-events-none ${panel.big.className}`}
-        style={reduceMotion ? undefined : { x: bigX, y: bigY, rotate: bigRotate }}
+        className={`absolute aspect-square pointer-events-none ${panel.big.className} ${webgl ? "" : panel.big.flatOpacity}`}
+        style={reduceMotion ? undefined : { x: bigX, y: bigY, rotate: webgl ? 0 : bigRotate }}
       >
-        <Image
-          src={panel.big.src}
-          alt=''
-          fill
-          sizes='(max-width: 768px) 80vw, 46vw'
-          className='object-contain'
-        />
+        {webgl ? (
+          <CardBubble
+            look={panel.big.look}
+            reduceMotion={reduceMotion}
+          />
+        ) : (
+          <Image
+            src={panel.big.src}
+            alt=''
+            fill
+            sizes='(max-width: 768px) 80vw, 46vw'
+            className='object-contain'
+          />
+        )}
       </motion.div>
 
       {ICON_SPOTS.map((spot, i) => (
@@ -210,6 +222,11 @@ export default function CardHeroSection() {
   const origin = isDesktop ? ORIGIN.desktop : ORIGIN.mobile;
   const [creative, tech] = SERVICE_GROUPS;
   const pointer = usePointer(!reduceMotion);
+  const [webgl, setWebgl] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setWebgl(hasWebGL()));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   // Progress runs from when the card enters the screen until it has scrolled past.
   // With a 260vh section the card is pinned from about 0.28 to 0.72:
@@ -254,6 +271,7 @@ export default function CardHeroSection() {
             group={creative}
             progress={progress}
             pointer={pointer}
+            webgl={webgl}
             revealStart={0.08}
             stagger={0.025}
             origin={origin}
@@ -267,6 +285,7 @@ export default function CardHeroSection() {
               group={tech}
               progress={progress}
               pointer={pointer}
+              webgl={webgl}
               revealStart={0.46}
               stagger={0.03}
               origin={origin}

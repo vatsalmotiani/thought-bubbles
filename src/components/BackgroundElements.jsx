@@ -3,18 +3,10 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { hasWebGL } from "@/lib/webgl";
 
 // The 3D scene loads after the page, so it never delays the first paint.
 const BubbleWorld = dynamic(() => import("./three/BubbleWorld"), { ssr: false });
-
-function hasWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(window.WebGL2RenderingContext && canvas.getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
 
 // Decides, in the browser, whether to show the 3D scene and how heavy it can be.
 function useSceneSettings() {

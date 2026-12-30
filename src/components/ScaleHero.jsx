@@ -77,7 +77,7 @@ export default function HeroTextScaler() {
               <Image
                 onClick={scrollToTop}
                 src='/tb-logo.svg'
-                alt='Company Logo'
+                alt='Thought Bubbles Advertising'
                 width={80}
                 height={38}
                 className='object-contain cursor-effect-text'
@@ -103,10 +103,10 @@ export default function HeroTextScaler() {
           <motion.h1
             className='text-tb-black font-[600]'
             initial={{
-              fontSize: "clamp(2.5rem, 8vw, 8rem)",
+              fontSize: "clamp(min(10vw, 2.5rem), 8vw, 8rem)",
             }}
             animate={{
-              fontSize: isScaled ? "clamp(1.75rem, 5vw, 3.5rem)" : "clamp(2.5rem, 8vw, 8rem)",
+              fontSize: isScaled ? "clamp(1.75rem, 5vw, 3.5rem)" : "clamp(min(10vw, 2.5rem), 8vw, 8rem)",
             }}
             transition={{
               duration: 1.2,
@@ -116,7 +116,7 @@ export default function HeroTextScaler() {
             {textLines.map((line) => (
               <motion.span
                 key={line.id}
-                className='block relative h-[1.2em]'
+                className='block relative h-[1.2em] whitespace-nowrap'
                 style={{ lineHeight: "1.6" }}
               >
                 <motion.span

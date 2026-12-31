@@ -54,7 +54,8 @@ export default function BubbleLoader({ onComplete }) {
   return (
     <AnimatePresence>
       {phase !== "done" && (
-        <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${phase === "intro" ? "tb-loading-bg" : phase === "shrink" || phase === "move" || phase === "settle" ? "bg-transparent" : "bg-tb-blue"}`}>
+        // Once the blue background is gone (shrink onwards) clicks pass through to the page.
+        <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${phase === "intro" ? "tb-loading-bg" : phase === "shrink" || phase === "move" || phase === "settle" ? "bg-transparent pointer-events-none" : "bg-tb-blue"}`}>
           {/* Bubble */}
           <motion.div
             key='main-bubble'

@@ -5,17 +5,45 @@ import GlassBubble from "./GlassBubble";
 import PopBubble from "./PopBubble";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
+// Phones set the same words over five shorter lines, so they can be much larger.
+const mobileLines = ["We craft", "digital", "experiences", "with care", "and speed"];
 
 // The headline rises in once the intro loader has cleared the screen (about 3.5s).
 const ENTER_AT = 3400;
 
 // Bubbles around the headline: size and place, entrance delay, float speed, look and wobble.
 const HERO_BUBBLES = [
-  { className: "w-[min(78vw,540px)] aspect-square left-1/2 top-1/2 -translate-x-[38%] -translate-y-[58%]", delay: 0, float: "9s", look: "glass", seed: 0, speed: 0.8 },
+  { className: "w-[58vw] sm:w-[min(60vw,540px)] aspect-square left-1/2 top-1/2 -translate-x-[38%] -translate-y-[58%]", delay: 0, float: "9s", look: "glass", seed: 0, speed: 0.8 },
   // The original soft bubble artwork near the corners.
   { className: "w-[min(18vw,130px)] aspect-square left-[6%] md:left-[9%] top-[17%]", delay: 250, float: "7s", src: "/assets/vector1.svg" },
   { className: "w-[min(26vw,190px)] aspect-square right-[5%] md:right-[8%] bottom-[13%]", delay: 400, float: "8s", src: "/assets/vector5.svg" },
 ];
+
+// Headline lines that rise in from behind a mask, one after another. The whole block
+// shares one charcoal gradient with a faint blue tint at the bottom (as the 2009 year).
+function HeroLines({ lines }) {
+  return lines.map((line, i) => (
+    <span
+      key={line}
+      className='block overflow-hidden pb-[0.08em]'
+    >
+      <span
+        className='tb-hero-line block whitespace-nowrap'
+        style={{
+          animationDelay: `${ENTER_AT + i * 100}ms`,
+          backgroundImage: "linear-gradient(180deg, #1E1E1E 45%, #1B4552 100%)",
+          backgroundSize: `100% ${lines.length * 100}%`,
+          backgroundPosition: `0 ${(i / (lines.length - 1)) * 100}%`,
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          color: "transparent",
+        }}
+      >
+        {line}
+      </span>
+    </span>
+  ));
+}
 
 export default function HeroTextScaler() {
   const [isScaled, setIsScaled] = useState(false);
@@ -140,32 +168,13 @@ export default function HeroTextScaler() {
             </div>
           </div>
         ))}
-        <h1
-          className='relative font-space font-semibold leading-[1.06] tracking-[-0.035em]'
-          style={{ fontSize: "clamp(2.25rem, 6.4vw, 6.25rem)" }}
-        >
-          {textLines.map((line, i) => (
-            <span
-              key={line}
-              className='block overflow-hidden pb-[0.08em]'
-            >
-              <span
-                className='tb-hero-line block whitespace-nowrap'
-                style={{
-                  animationDelay: `${ENTER_AT + i * 110}ms`,
-                  // Same as the 2009 year: charcoal with a faint blue tint at the bottom.
-                  backgroundImage: "linear-gradient(180deg, #1E1E1E 45%, #1B4552 100%)",
-                  backgroundSize: "100% 300%",
-                  backgroundPosition: `0 ${i * 50}%`,
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                }}
-              >
-                {line}
-              </span>
-            </span>
-          ))}
+        <h1 className='relative font-space font-semibold leading-[1.04] tracking-[-0.035em]'>
+          <span className='sm:hidden block text-[12.5vw]'>
+            <HeroLines lines={mobileLines} />
+          </span>
+          <span className='hidden sm:block text-[clamp(2.25rem,6.4vw,6.25rem)]'>
+            <HeroLines lines={textLines} />
+          </span>
         </h1>
 
         {/* Scroll Indicator */}

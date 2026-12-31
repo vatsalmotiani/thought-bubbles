@@ -58,7 +58,7 @@ export default function ServicesSection() {
           </p>
         </div>
 
-        <ul className="mt-10 md:mt-16 flex flex-wrap justify-center gap-x-8 sm:gap-x-12 lg:gap-x-16 gap-y-4 md:gap-y-7 text-base sm:text-lg lg:text-xl font-medium tracking-[-0.01em] text-tb-black">
+        <ul className="mt-10 md:mt-16 flex flex-col items-center gap-y-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-12 lg:gap-x-16 sm:gap-y-5 md:gap-y-7 text-base sm:text-lg lg:text-xl font-medium tracking-[-0.01em] text-tb-black">
           {SERVICES.map((service, i) => (
             <li key={service} style={fade(150 + i * 40)}>
               {service}

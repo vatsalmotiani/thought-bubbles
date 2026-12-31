@@ -77,7 +77,7 @@ const LOOKS = {
     core: "#00b6e7",
     edge: "#d4f6ff",
     rim: "#5fcdee",
-    coreAlpha: 0.35,
+    coreAlpha: 0.22,
     glowPower: 1.4,
     rimStrength: 0.9,
   },

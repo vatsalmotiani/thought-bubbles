@@ -1,9 +1,9 @@
 "use client";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import { FOUNDING_YEAR } from "@/lib/site";
 import GlassBubble from "./GlassBubble";
+import PopBubble from "./PopBubble";
 
 // The original soft bubble artwork near opposite corners of the 2009 section.
 const CORNER_BUBBLES = [
@@ -62,11 +62,8 @@ export default function MinimalCountdown() {
               className='tb-bob absolute inset-0'
               style={{ animationDuration: b.float }}
             >
-              <Image
+              <PopBubble
                 src={b.src}
-                alt=''
-                fill
-                className='object-contain'
                 sizes='180px'
               />
             </div>

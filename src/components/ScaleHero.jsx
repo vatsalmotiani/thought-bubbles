@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import GlassBubble from "./GlassBubble";
+import PopBubble from "./PopBubble";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
 
@@ -124,11 +125,8 @@ export default function HeroTextScaler() {
               style={{ animationDuration: b.float }}
             >
               {b.src ? (
-                <Image
+                <PopBubble
                   src={b.src}
-                  alt=''
-                  fill
-                  className='object-contain'
                   sizes='190px'
                 />
               ) : (

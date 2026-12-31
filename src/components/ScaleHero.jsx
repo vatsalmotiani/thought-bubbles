@@ -16,8 +16,8 @@ const ENTER_AT = 4300;
 const HERO_BUBBLES = [
   { className: "w-[58vw] sm:w-[min(60vw,540px)] aspect-square left-1/2 top-1/2 -translate-x-[38%] -translate-y-[58%]", delay: 0, float: "9s", look: "glass", seed: 0, speed: 0.8 },
   // The original soft bubble artwork near the corners.
-  { className: "w-[min(18vw,130px)] aspect-square left-[6%] md:left-[9%] top-[17%]", delay: 250, float: "7s", src: "/assets/vector1.svg" },
-  { className: "w-[min(26vw,190px)] aspect-square right-[5%] md:right-[8%] bottom-[13%]", delay: 400, float: "8s", src: "/assets/vector5.svg" },
+  { className: "w-[min(18vw,130px)] aspect-square left-[6%] md:left-[9%] top-[17%]", delay: 1300, float: "7s", src: "/assets/vector1.svg" },
+  { className: "w-[min(26vw,190px)] aspect-square right-[5%] md:right-[8%] bottom-[13%]", delay: 1550, float: "8s", src: "/assets/vector5.svg" },
 ];
 
 // Headline lines that rise in from behind a mask, one after another. The whole block

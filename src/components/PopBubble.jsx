@@ -3,15 +3,8 @@ import { useState } from "react";
 import Image from "next/image";
 
 // One of the original bubble images that pops when clicked: a squish, a swell, a sharp
-// burst with a ripple and droplets (plus a soft sound and a tiny buzz on phones), then it
-// springs back to its size. Animation is CSS keyframes only.
+// burst (with a soft sound and a tiny buzz on phones), then it springs back to its size. Animation is CSS keyframes only.
 // Fills its box; place and size it with the parent.
-
-// Droplets for the burst: direction (degrees), distance and size (share of the bubble).
-const DROPS = [
-  [0, 62, 7], [28, 50, 5], [60, 70, 8], [95, 56, 6], [125, 66, 5], [150, 48, 7],
-  [185, 64, 6], [215, 54, 8], [240, 72, 5], [275, 58, 7], [305, 68, 6], [335, 50, 5],
-];
 
 // A soft, short "pop": a sine that drops in pitch fast, very quiet. Made on click only.
 let audio;
@@ -40,8 +33,8 @@ export default function PopBubble({ src, sizes = "200px" }) {
 
   return (
     <button
-      type='button'
-      aria-label='Pop the bubble'
+      type="button"
+      aria-label="Pop the bubble"
       onClick={() => {
         if (popping) return;
         setPopping(true);
@@ -51,40 +44,16 @@ export default function PopBubble({ src, sizes = "200px" }) {
           navigator.vibrate?.(12);
         }, 230);
       }}
-      className='absolute inset-0 cursor-pointer rounded-full transition-transform duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tb-blue'
-      style={{ containerType: "inline-size" }}
+      className="absolute inset-0 cursor-pointer rounded-full transition-transform duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tb-blue"
     >
       <span
         className={`absolute inset-0 ${popping ? "tb-pop" : ""}`}
-        onAnimationEnd={(e) => e.target === e.currentTarget && setPopping(false)}
+        onAnimationEnd={(e) =>
+          e.target === e.currentTarget && setPopping(false)
+        }
       >
-        <Image
-          src={src}
-          alt=''
-          fill
-          className='object-contain'
-          sizes={sizes}
-        />
+        <Image src={src} alt="" fill className="object-contain" sizes={sizes} />
       </span>
-      {popping && (
-        <>
-          <span
-            aria-hidden='true'
-            className='tb-ring absolute inset-[12%] rounded-full border-2 border-tb-blue/50'
-          />
-          {DROPS.map(([deg, dist, size]) => {
-            const rad = (deg * Math.PI) / 180;
-            return (
-              <span
-                key={deg}
-                aria-hidden='true'
-                className='tb-drop absolute left-1/2 top-1/2 aspect-square rounded-full bg-tb-blue/75'
-                style={{ width: `${size}%`, "--dx": `${Math.cos(rad) * dist}cqw`, "--dy": `${Math.sin(rad) * dist}cqw` }}
-              />
-            );
-          })}
-        </>
-      )}
     </button>
   );
 }

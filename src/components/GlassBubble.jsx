@@ -52,13 +52,12 @@ const fragmentShader = /* glsl */ `
     // Rim: a clean cyan edge for definition (no rainbow film).
     float rimA = fres * uRim;
 
-    // Highlights: a sharp key top-left, a soft fill bottom-right.
+    // Highlight: a soft fill bottom-right.
     vec3 r = reflect(-v, n);
-    float key = pow(max(dot(r, normalize(vec3(-0.45, 0.6, 0.65))), 0.0), 90.0) * 0.95;
     float fill = pow(max(dot(r, normalize(vec3(0.6, -0.4, 0.7))), 0.0), 14.0) * 0.2;
 
-    vec3 color = core * coreA + uRimColor * rimA + vec3(key + fill);
-    float alpha = clamp(coreA + rimA + key + fill, 0.0, 1.0);
+    vec3 color = core * coreA + uRimColor * rimA + vec3(fill);
+    float alpha = clamp(coreA + rimA + fill, 0.0, 1.0);
     gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
   }

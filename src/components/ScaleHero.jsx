@@ -8,8 +8,9 @@ const textLines = ["We craft digital", "experiences with", "care and speed"];
 // Phones set the same words over five shorter lines, so they can be much larger.
 const mobileLines = ["We craft", "digital", "experiences", "with care", "and speed"];
 
-// The headline rises in once the intro loader has cleared the screen (about 3.5s).
-const ENTER_AT = 3400;
+// The headline rises in as the intro loader's bubble moves off-screen (it starts
+// leaving at 4.2s: 0.4s intro + 1.8s hold + 2s shrink).
+const ENTER_AT = 4300;
 
 // Bubbles around the headline: size and place, entrance delay, float speed, look and wobble.
 const HERO_BUBBLES = [
@@ -122,13 +123,7 @@ export default function HeroTextScaler() {
           </div>
         </div>
         <div className='flex items-center gap-6 lg:gap-8'>
-          <a
-            href='#services'
-            onClick={(e) => smoothScrollTo(e, "#services")}
-            className='text-sm text-tb-black hover:text-gray-800 transition-colors cursor-pointer cursor-effect-text'
-          >
-            SERVICES
-          </a>
+          {/* Services link hidden while the services section is hidden (see page.jsx). */}
           <a
             href='#contact'
             onClick={(e) => smoothScrollTo(e, "#contact")}

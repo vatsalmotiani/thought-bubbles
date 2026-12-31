@@ -206,14 +206,14 @@ html {
   .tb-scroll-dot { animation: none; }
 }
 
-/* Services headline: the three-dot thought trail bobs gently */
-@keyframes tb-blip {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.06em); }
+/* Services bubbles: a slow float once they have popped in */
+@keyframes tb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
 }
-.tb-blip {
-  animation: tb-blip 3s ease-in-out infinite;
+.tb-drift {
+  animation: tb-drift 6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-blip { animation: none; }
+  .tb-drift { animation: none; }
 }

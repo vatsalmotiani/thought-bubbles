@@ -4,6 +4,36 @@ import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { FOUNDING_YEAR } from "@/lib/site";
 
+const RISE_SPRING = { stiffness: 60, damping: 20, mass: 0.8 };
+
+// One bubble: rises 120px and grows from 60% as the section scrolls through its range.
+function RisingBubble({ bubble, progress }) {
+  const y = useSpring(useTransform(progress, bubble.range, [120, 0]), RISE_SPRING);
+  const scale = useSpring(useTransform(progress, bubble.range, [0.6, 1]), RISE_SPRING);
+  const opacity = useTransform(progress, [bubble.range[0], bubble.range[0] + 0.12], [0, 1]);
+  return (
+    <motion.div
+      aria-hidden='true'
+      className={`absolute pointer-events-none ${bubble.className}`}
+      style={{ y, scale, opacity, ...bubble.pos }}
+    >
+      {/* Gentle bob as a CSS animation, off the main thread. */}
+      <div
+        className='relative w-full h-full tb-bob'
+        style={{ animationDuration: `${bubble.float}s` }}
+      >
+        <Image
+          src={bubble.src}
+          alt=''
+          fill
+          className='object-contain'
+          sizes='(max-width: 640px) 160px, (max-width: 1024px) 256px, 320px'
+        />
+      </div>
+    </motion.div>
+  );
+}
+
 export default function MinimalCountdown() {
   const containerRef = useRef(null);
 
@@ -29,41 +59,23 @@ export default function MinimalCountdown() {
     return smoothYearProgress.on("change", (p) => setDisplayedYear(toYear(p)));
   }, [smoothYearProgress, currentYear]);
 
+  // The year counts in brand blue and settles to charcoal as it lands on the founding
+  // year, while a soft flat disc grows behind it.
+  const yearColor = useTransform(scrollYProgress, [0.25, 0.5], ["#00B6E7", "#1E1E1E"]);
+  const discScale = useSpring(useTransform(scrollYProgress, [0, 0.5], [0.35, 1]), springConfig);
+  const discOpacity = useTransform(scrollYProgress, [0, 0.15], [0, 1]);
+
   // Subtitle fades in as we reach the founding year
   const subtitleOpacity = useTransform(scrollYProgress, [0.4, 0.5], [0, 1]);
   const subtitle = `${yearsOfLegacy} years of legacy`;
 
-  // Image positions - start immediately at scroll position 0
-  const img1X = useTransform(scrollYProgress, [0, 0.3], [-600, 0]);
-  const img1Y = useTransform(scrollYProgress, [0, 0.3], [-400, 0]);
-  const img1Opacity = useTransform(scrollYProgress, [0, 0.15, 0.3], [0, 0.6, 1]);
-  const smoothImg1X = useSpring(img1X, springConfig);
-  const smoothImg1Y = useSpring(img1Y, springConfig);
-
-  const img2X = useTransform(scrollYProgress, [0, 0.35], [600, 0]);
-  const img2Y = useTransform(scrollYProgress, [0, 0.35], [-350, 0]);
-  const img2Opacity = useTransform(scrollYProgress, [0, 0.18, 0.35], [0, 0.6, 1]);
-  const smoothImg2X = useSpring(img2X, springConfig);
-  const smoothImg2Y = useSpring(img2Y, springConfig);
-
-  const img3X = useTransform(scrollYProgress, [0, 0.4], [-500, 0]);
-  const img3Y = useTransform(scrollYProgress, [0, 0.4], [500, 0]);
-  const img3Opacity = useTransform(scrollYProgress, [0, 0.2, 0.4], [0, 0.6, 1]);
-  const smoothImg3X = useSpring(img3X, springConfig);
-  const smoothImg3Y = useSpring(img3Y, springConfig);
-
-  const img4X = useTransform(scrollYProgress, [0, 0.45], [550, 0]);
-  const img4Y = useTransform(scrollYProgress, [0, 0.45], [450, 0]);
-  const img4Opacity = useTransform(scrollYProgress, [0, 0.23, 0.45], [0, 0.6, 1]);
-  const smoothImg4X = useSpring(img4X, springConfig);
-  const smoothImg4Y = useSpring(img4Y, springConfig);
-
-  // Our own bubble artwork, floating in from each corner
+  // Our own bubble artwork. Each rises a short way from below and grows in place,
+  // one after another, so it never flies in from off-screen or gets cut at an edge.
   const bubbles = [
-    { src: "/assets/vector1.svg", className: "w-36 h-36 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:w-72 lg:h-72", x: smoothImg1X, y: smoothImg1Y, opacity: img1Opacity, pos: { top: "10%", left: "5%" }, float: 7 },
-    { src: "/assets/vector5.svg", className: "w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-80 lg:h-80", x: smoothImg2X, y: smoothImg2Y, opacity: img2Opacity, pos: { top: "8%", right: "5%" }, float: 9 },
-    { src: "/assets/vector4.png", className: "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 lg:w-52 lg:h-52", x: smoothImg3X, y: smoothImg3Y, opacity: img3Opacity, pos: { bottom: "12%", left: "8%" }, float: 6 },
-    { src: "/assets/vector2.png", className: "w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 lg:w-64 lg:h-64", x: smoothImg4X, y: smoothImg4Y, opacity: img4Opacity, pos: { bottom: "10%", right: "10%" }, float: 8 },
+    { src: "/assets/vector1.svg", className: "w-36 h-36 sm:w-48 sm:h-48 md:w-60 md:h-60 lg:w-72 lg:h-72", pos: { top: "10%", left: "5%" }, float: 7, range: [0.02, 0.3] },
+    { src: "/assets/vector5.svg", className: "w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 lg:w-80 lg:h-80", pos: { top: "8%", right: "5%" }, float: 9, range: [0.08, 0.36] },
+    { src: "/assets/vector4.png", className: "w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 lg:w-52 lg:h-52", pos: { bottom: "12%", left: "8%" }, float: 6, range: [0.14, 0.42] },
+    { src: "/assets/vector2.png", className: "w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 lg:w-64 lg:h-64", pos: { bottom: "10%", right: "10%" }, float: 8, range: [0.2, 0.48] },
   ];
 
   return (
@@ -71,11 +83,17 @@ export default function MinimalCountdown() {
       ref={containerRef}
       className='relative h-[100vh]'
     >
-      <div className='sticky top-0 h-screen flex items-center justify-center overflow-hidden px-4'>
+      <div className='sticky top-0 h-screen flex items-center justify-center overflow-x-clip px-4'>
+        <motion.div
+          aria-hidden='true'
+          className='absolute left-1/2 top-1/2 w-[min(88vw,620px)] aspect-square rounded-full bg-[#EAF8FD] pointer-events-none'
+          style={{ x: "-50%", y: "-50%", scale: discScale, opacity: discOpacity }}
+        />
         <div className='relative z-20 text-center'>
           <motion.h2
             suppressHydrationWarning
-            className='text-[88px] sm:text-[140px] md:text-[180px] font-space font-bold leading-none text-tb-black mb-4 tabular-nums'
+            className='text-[88px] sm:text-[140px] md:text-[180px] font-space font-bold leading-none mb-4 tabular-nums'
+            style={{ color: yearColor }}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
@@ -93,34 +111,16 @@ export default function MinimalCountdown() {
 
         {/* Bubbles - flying in from each corner, then bobbing gently */}
         {bubbles.map((bubble) => (
-          <motion.div
+          <RisingBubble
             key={bubble.src}
-            aria-hidden='true'
-            className={`absolute pointer-events-none ${bubble.className}`}
-            style={{ x: bubble.x, y: bubble.y, opacity: bubble.opacity, ...bubble.pos }}
-          >
-            {/* Gentle bob as a CSS animation, off the main thread. */}
-            <div
-              className='relative w-full h-full tb-bob'
-              style={{ animationDuration: `${bubble.float}s` }}
-            >
-              <Image
-                src={bubble.src}
-                alt=''
-                fill
-                className='object-contain'
-                sizes='(max-width: 640px) 160px, (max-width: 1024px) 256px, 320px'
-              />
-            </div>
-          </motion.div>
+            bubble={bubble}
+            progress={scrollYProgress}
+          />
         ))}
 
         {/* Scroll Hint */}
         <motion.div
           className='absolute bottom-8 left-1/2 -translate-x-1/2'
-          initial={{ opacity: 1 }}
-          animate={{ opacity: [1, 0.4, 1] }}
-          transition={{ duration: 2, repeat: Infinity }}
           style={{
             opacity: useTransform(scrollYProgress, [0, 0.2], [1, 0]),
           }}

@@ -49,10 +49,10 @@ const fragmentShader = /* glsl */ `
     vec3 core = mix(uEdge, uCore, pow(facing, uGlowPower));
     float coreA = uCoreAlpha * smoothstep(0.0, 0.85, facing);
 
-    // Rim: a clean cyan edge for definition (no rainbow film), only around about 60%
-    // of the outline; it fades out on the top-right, the side facing the light.
+    // Rim: a clean cyan edge for definition (no rainbow film), full strength around about
+    // 60% of the outline and softer (35%) on the top-right, the side facing the light.
     vec2 edgeDir = normalize(n.xy + vec2(0.0001));
-    float arc = smoothstep(-0.45, 0.05, dot(edgeDir, normalize(vec2(-0.6, -0.8))));
+    float arc = mix(0.35, 1.0, smoothstep(-0.45, 0.05, dot(edgeDir, normalize(vec2(-0.6, -0.8)))));
     float rimA = fres * uRim * arc;
 
     // Highlight: a soft fill bottom-right.

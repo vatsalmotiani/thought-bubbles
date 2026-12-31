@@ -4,9 +4,7 @@ import { Space_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
-import BackgroundElements from "@/components/BackgroundElements";
 import HomepageLoaderWrapper from "@/components/HomepageLoaderWrapper";
-import CustomCursor from "@/components/CustomCursor";
 import { SITE_URL, SITE_NAME, SITE_SHORT_NAME, SITE_DESCRIPTION, FOUNDING_YEAR, SERVICES, CONTACT, SAME_AS } from "@/lib/site";
 
 // Display face used by the `font-space` utility. It was referenced but never loaded before.
@@ -151,8 +149,6 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className='font-inter text-neutral-500 flex flex-col min-h-screen relative bg-tb-bg'>
-        <BackgroundElements />
-        <CustomCursor />
         <HomepageLoaderWrapper />
         <div className='flex-grow w-full'>
           <SmoothScroll>{children}</SmoothScroll>

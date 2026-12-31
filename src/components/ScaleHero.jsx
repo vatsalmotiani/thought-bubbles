@@ -1,30 +1,24 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import GlassBubble from "./GlassBubble";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
 
-// min() keeps the large size small enough for each line to fit on 320px phones.
-const HERO_SIZE = "clamp(min(10vw, 2.5rem), 8vw, 8rem)";
-// The same two sizes in pixels for a viewport width, matching the CSS above and the
-// smaller size the headline settles to after scrolling: clamp(min(10vw, 1.75rem), 5vw, 3.5rem).
-const heroPx = (vw) => Math.min(Math.max(Math.min(vw * 0.1, 40), vw * 0.08), 128);
-const heroScaledPx = (vw) => Math.min(Math.max(Math.min(vw * 0.1, 28), vw * 0.05), 56);
+// The headline rises in once the intro loader has cleared the screen (about 3.5s).
+const ENTER_AT = 3400;
+
+// Bubbles around the headline: size and place, entrance delay, float speed, look and wobble.
+const HERO_BUBBLES = [
+  { className: "w-[min(78vw,540px)] aspect-square left-1/2 top-1/2 -translate-x-[38%] -translate-y-[58%]", delay: 0, float: "9s", look: "glass", seed: 0, speed: 0.8 },
+  // The original soft bubble artwork near the corners.
+  { className: "w-[min(18vw,130px)] aspect-square left-[6%] md:left-[9%] top-[17%]", delay: 250, float: "7s", src: "/assets/vector1.svg" },
+  { className: "w-[min(26vw,190px)] aspect-square right-[5%] md:right-[8%] bottom-[13%]", delay: 400, float: "8s", src: "/assets/vector5.svg" },
+];
 
 export default function HeroTextScaler() {
   const [isScaled, setIsScaled] = useState(false);
   const [isNavVisible, setIsNavVisible] = useState(true);
-  // How much the headline shrinks after scrolling. Animated as a scale, not a font
-  // size, so the browser never re-lays out the text mid-animation.
-  const [shrink, setShrink] = useState(1);
-
-  useEffect(() => {
-    const measure = () => setShrink(heroScaledPx(window.innerWidth) / heroPx(window.innerWidth));
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-
   useEffect(() => {
     let lastScroll = 0;
 
@@ -80,7 +74,7 @@ export default function HeroTextScaler() {
   };
 
   return (
-    <div className='relative max-h-[70vh] md:max-h-[95vh] text-white overflow-hidden'>
+    <div className='relative text-white overflow-hidden'>
       {/* Navigation */}
       <nav className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-4 md:px-8 md:py-6 transition-all duration-300 ${isScaled ? "bg-white/90 border-b border-tb-black/5" : ""} ${isNavVisible ? "translate-y-0" : "-translate-y-full"}`}>
         <div className='flex items-center'>
@@ -116,38 +110,75 @@ export default function HeroTextScaler() {
         </div>
       </nav>
 
-      {/* Main Content */}
-      <div className='flex items-end justify-start min-h-[70vh] md:min-h-screen px-4 md:px-8 pb-20 md:pb-28'>
-        <div className='relative w-full max-w-7xl'>
-          {/* The shrink is a CSS transition on transform, so it runs on the compositor
-              and never waits on the main thread while the page scrolls (smooth on phones). */}
-          <h1
-            className='text-tb-black font-[600] origin-bottom-left'
-            style={{
-              fontSize: HERO_SIZE,
-              transform: `scale(${isScaled ? shrink : 1})`,
-              transition: "transform 1.2s cubic-bezier(0.43, 0.13, 0.23, 0.96)",
-            }}
+      {/* Main Content: centred, like the rest of the page */}
+      <div className='relative flex flex-col items-center justify-center min-h-[100svh] px-4 md:px-8 text-center'>
+        {/* A large clear 3D bubble behind the headline; the original bubble art near the corners */}
+        {HERO_BUBBLES.map((b) => (
+          <div
+            key={b.className}
+            className={`tb-hero-pop absolute ${b.className}`}
+            style={{ animationDelay: `${ENTER_AT + b.delay}ms` }}
           >
-            {textLines.map((line) => (
+            <div
+              className='tb-bob absolute inset-0'
+              style={{ animationDuration: b.float }}
+            >
+              {b.src ? (
+                <Image
+                  src={b.src}
+                  alt=''
+                  fill
+                  className='object-contain'
+                  sizes='190px'
+                />
+              ) : (
+                <GlassBubble
+                  className='absolute inset-0'
+                  look={b.look}
+                  seed={b.seed}
+                  speed={b.speed}
+                />
+              )}
+            </div>
+          </div>
+        ))}
+        <h1
+          className='relative font-space font-semibold leading-[1.06] tracking-[-0.035em]'
+          style={{ fontSize: "clamp(2.25rem, 6.4vw, 6.25rem)" }}
+        >
+          {textLines.map((line, i) => (
+            <span
+              key={line}
+              className='block overflow-hidden pb-[0.08em]'
+            >
               <span
-                key={line}
-                className='block whitespace-nowrap'
-                style={{ lineHeight: "1.2" }}
+                className='tb-hero-line block whitespace-nowrap'
+                style={{
+                  animationDelay: `${ENTER_AT + i * 110}ms`,
+                  // Same as the 2009 year: charcoal with a faint blue tint at the bottom.
+                  backgroundImage: "linear-gradient(180deg, #1E1E1E 45%, #1B4552 100%)",
+                  backgroundSize: "100% 300%",
+                  backgroundPosition: `0 ${i * 50}%`,
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                }}
               >
                 {line}
               </span>
-            ))}
-          </h1>
+            </span>
+          ))}
+        </h1>
 
-          {/* Scroll Indicator */}
-          <div className='absolute right-0 flex items-center gap-2 md:gap-3 text-xs md:text-sm'>
-            <div className='w-6 opacity-[30%] h-10 md:w-8 md:h-12 border-[1.5px]  border-tb-body rounded-full flex items-start justify-center p-1.5 md:p-2'>
-              <div className='tb-scroll-dot w-1 h-1.5 md:w-1.5 md:h-2 bg-tb-body rounded-full' />
-            </div>
-            <span className='hidden sm:inline text-tb-body opacity-[50%]'>SCROLL TO START</span>
-            <span className='sm:hidden text-tb-body opacity-[50%]'>SCROLL</span>
+        {/* Scroll Indicator */}
+        <div
+          className='tb-hero-fade absolute bottom-8 md:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] md:text-[11px] tracking-[0.08em] text-tb-body/60'
+          style={{ animationDelay: `${ENTER_AT + 500}ms` }}
+        >
+          <div className='w-[14px] h-[22px] border border-tb-body/40 rounded-full flex items-start justify-center pt-1'>
+            <div className='tb-scroll-dot w-[2px] h-[4px] bg-tb-body/60 rounded-full' />
           </div>
+          <span>Scroll</span>
         </div>
       </div>
     </div>

@@ -136,45 +136,7 @@ html {
   }
 }
 
-/* Background bubbles: bob up and down, swell slightly and rock, on the compositor. */
-@keyframes tb-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    opacity: var(--o-from);
-  }
-  33% {
-    rotate: 3deg;
-  }
-  50% {
-    transform: translate3d(0, var(--amp), 0) scale(var(--grow));
-    opacity: var(--o-mid);
-  }
-  66% {
-    rotate: -3deg;
-  }
-}
-@keyframes tb-fade-in {
-  from {
-    opacity: 0;
-    scale: 0.5;
-  }
-}
-.tb-float {
-  animation: tb-float 8s ease-in-out infinite backwards;
-  will-change: transform, opacity;
-}
-.tb-float > * {
-  animation: tb-fade-in 1.2s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tb-float,
-  .tb-float > * {
-    animation: none;
-  }
-}
-
-/* Legacy section bubbles: slow bob once they have flown in. */
+/* Slow bob (hero bubble). */
 @keyframes tb-bob {
   0%,
   100% {
@@ -197,7 +159,7 @@ html {
 /* Hero scroll indicator dot */
 @keyframes tb-scroll-dot {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(12px); }
+  50% { transform: translateY(6px); }
 }
 .tb-scroll-dot {
   animation: tb-scroll-dot 1.5s ease-in-out infinite;
@@ -206,14 +168,36 @@ html {
   .tb-scroll-dot { animation: none; }
 }
 
-/* Services bubbles: a slow float once they have popped in */
-@keyframes tb-drift {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -6px, 0); }
+/* Hero: lines rise from behind a mask, then the scroll hint fades in */
+@keyframes tb-hero-line {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
 }
-.tb-drift {
-  animation: tb-drift 6s ease-in-out infinite;
+@keyframes tb-hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.tb-hero-line {
+  animation: tb-hero-line 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tb-hero-fade {
+  animation: tb-hero-fade 800ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-drift { animation: none; }
+  .tb-hero-line,
+  .tb-hero-fade {
+    animation: none;
+  }
+}
+
+/* Hero bubbles: pop in once */
+@keyframes tb-hero-pop {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+.tb-hero-pop {
+  animation: tb-hero-pop 1200ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-hero-pop { animation: none; }
 }

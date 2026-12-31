@@ -193,3 +193,27 @@ html {
     animation: none;
   }
 }
+
+/* Hero scroll indicator dot */
+@keyframes tb-scroll-dot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(12px); }
+}
+.tb-scroll-dot {
+  animation: tb-scroll-dot 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-scroll-dot { animation: none; }
+}
+
+/* Services headline: the three-dot thought trail bobs gently */
+@keyframes tb-blip {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.06em); }
+}
+.tb-blip {
+  animation: tb-blip 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-blip { animation: none; }
+}

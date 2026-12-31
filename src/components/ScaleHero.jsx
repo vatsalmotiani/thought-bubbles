@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
 
 const textLines = ["We craft digital", "experiences with", "care and speed"];
@@ -120,14 +119,14 @@ export default function HeroTextScaler() {
       {/* Main Content */}
       <div className='flex items-end justify-start min-h-[70vh] md:min-h-screen px-4 md:px-8 pb-20 md:pb-28'>
         <div className='relative w-full max-w-7xl'>
-          <motion.h1
-            className='text-tb-black font-[600] origin-bottom-left will-change-transform'
-            style={{ fontSize: HERO_SIZE }}
-            initial={false}
-            animate={{ scale: isScaled ? shrink : 1 }}
-            transition={{
-              duration: 1.2,
-              ease: [0.43, 0.13, 0.23, 0.96],
+          {/* The shrink is a CSS transition on transform, so it runs on the compositor
+              and never waits on the main thread while the page scrolls (smooth on phones). */}
+          <h1
+            className='text-tb-black font-[600] origin-bottom-left'
+            style={{
+              fontSize: HERO_SIZE,
+              transform: `scale(${isScaled ? shrink : 1})`,
+              transition: "transform 1.2s cubic-bezier(0.43, 0.13, 0.23, 0.96)",
             }}
           >
             {textLines.map((line) => (
@@ -139,30 +138,16 @@ export default function HeroTextScaler() {
                 {line}
               </span>
             ))}
-          </motion.h1>
+          </h1>
 
           {/* Scroll Indicator */}
-          <motion.div
-            className='absolute right-0 flex items-center gap-2 md:gap-3 text-xs md:text-sm'
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-          >
+          <div className='absolute right-0 flex items-center gap-2 md:gap-3 text-xs md:text-sm'>
             <div className='w-6 opacity-[30%] h-10 md:w-8 md:h-12 border-[1.5px]  border-tb-body rounded-full flex items-start justify-center p-1.5 md:p-2'>
-              <motion.div
-                className='w-1 h-1.5 md:w-1.5 md:h-2 bg-tb-body rounded-full'
-                animate={{
-                  y: [0, 12, 0],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
+              <div className='tb-scroll-dot w-1 h-1.5 md:w-1.5 md:h-2 bg-tb-body rounded-full' />
             </div>
             <span className='hidden sm:inline text-tb-body opacity-[50%]'>SCROLL TO START</span>
             <span className='sm:hidden text-tb-body opacity-[50%]'>SCROLL</span>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
